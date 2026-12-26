@@ -23,9 +23,8 @@ function finish(){
  let dark=g.createRadialGradient(158,94,56,158,94,197)
  dark.addColorStop(0,'#10112900');dark.addColorStop(1,'#090a1a88');R(0,0,320,192,dark)
  let h=cfg()
- if(h.fire)for(let k=0;k<7;k++){let p=(now/47+k*3)%17;dot(239+k*3+Math.sin(p/3),48-p*1.4,'#ffc478ae')}
- if(pet()===5&&mode==='fish'&&until>now)drawHeart(73,10)
- if(pet()>=0&&pet()!==5&&mode==='bath'&&until>now&&buddy.x<38)for(let j=0;j<6;j++)R(16+j*3,119-(now/160+j*5)%9,2,2,'#dbefe6')
+ if(h.fire)for(let k=0;k<7;k++){let p=(now/47+k*3)%17;dot(247+k*3+Math.sin(p/3),48-p*1.4,'#ffc478ae')}
+ if(residents().includes(5)&&friend(5).end>now)drawHeart(73,10)
 }
 function buttons(){
  const cash=document.querySelector('.ncRoom .pill')
@@ -73,19 +72,6 @@ function souvenir(){
  for(let j=0;j<5;j++){
  let x=223+j*7,y=139
  if(h.stamps['egg:'+STORIES[j].id]){box(x-3,y,7,6,'#895e36');R(x-1,y+1,3,3,cream)}
- }
-}
-function animateCare(){
- if(pet()<0||pet()===5)return
- let x=I(buddy.x),y=I(buddy.y)
- if(until>now&&(mode==='water'||mode==='feed')&&Math.abs(buddy.x-(mode==='water'?105:89))<9&&y>148){
-  if(now%1800<850)drawHeart(x+7,y-18)
- }
- if(until>now&&mode==='play'&&dist(ball,buddy)<8){
-   if(Math.abs(ball.vx)+Math.abs(ball.vy)<18){ball.vx=ball.x<150?70:-70;ball.vy=-28;patrol=now+450}
- }
- if(mode==='bath'&&now<until&&buddy.x<32&&Math.abs(buddy.y-126)<7){
- R(14,126,21,4,'#8c9e9e');R(13,124,24,2,'#d0c9b1')
  }
 }
 function chooseSignal(s){

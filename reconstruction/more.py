@@ -8,8 +8,6 @@ patch('function home(){','function home(){cfg();')
 patch("STATE.screen=k==='bonus2'?", "STATE.backHome=true;STATE.screen=k==='bonus2'?")
 patch("case 'menu':STATE.screen='menu';UI.render();break;", "case 'menu':STATE.screen=STATE.backHome?'home':'menu';STATE.backHome=false;UI.render();break;")
 patch('async function startCase(diff,mode,locId){','async function startCase(diff,mode,locId){STATE.backHome=false;')
-patch('if(k===\'none\'){h.pet=-1;',"""if(k==='none'){mode='';h.pet=-1;""")
-patch("h.pet=ix;h.styles", "if(h.pet!==ix){patrol=0;mode='';until=0;heart=0}h.pet=ix;h.styles")
 patch('  const fresh=clone(DEFAULT_SAVE);\n  const raw=lsGet(SAVE_KEY);',"""  const fresh=clone(DEFAULT_SAVE);
   const raw=lsGet(SAVE_KEY);
   if(raw&&!lsGet(SAVE_KEY+'_before_reconstruction'))lsSet(SAVE_KEY+'_before_reconstruction',raw);""")
@@ -44,3 +42,6 @@ patch("if(ENG.touch)b.textContent=t.t==='npc'?(t.n.p.met?'Говорить':'П�
 # Не направляем данные запуска в сервис прежней версии приложения.
 s=re.sub(r"const MISSION_API_URL=.*?;", "const MISSION_API_URL=window.MISSION_API_URL||'';",s)
 patch('setTimeout(()=>{this.askNotifications(false).catch(()=>{})},1600);','return; // Только явное согласие из настроек')
+patch("const STATE={screen:'menu'", "const STATE={screen:'home'")
+patch("screen='menu';UI.render();break;\n    case 'pause'", "screen='home';UI.render();break;\n    case 'pause'")
+patch("if(!this.cv)return;const wrap=this.cv.parentElement","if(!this.cv?.isConnected)return;const wrap=this.cv.parentElement")

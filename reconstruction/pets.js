@@ -91,12 +91,12 @@ function album(next=pet()<0?0:pet(),t=0,keep=false){
  choices=ix===5?['tone','tank','school']:ix===4?['tone','hat']:Object.keys(looks).slice(0,5)
  let h=cfg(),cost=bill(),price=cost.reduce((a,v)=>a+v[1],0),id=cost[0]?.[0],need=id?.startsWith('pet')?2:1
  actionKey=id
- let html='<div class="ncTop"><div><small>ЗНАКОМСТВО　 '+(ix+1)+' / 15</small><h2>Мои питомцы</h2></div><div>'+bt('Без питомца','none')+bt('Назад','back')+'</div></div><div class="ncGrid"><div><div class="ncFrame"><canvas id="friendPic" width="144" height="94" data-nc="pet"></canvas>'+bt('‹','prev')+bt('›','next')+'</div><h2>'+esc(draft.name||names[ix])+(pet()===ix?' ✓':'')+'</h2><span style="color:#ef997b">'+'♥ '.repeat(Math.min(4,Math.ceil(love(ix)/6)))+'♡ '.repeat(4-Math.ceil(love(ix)/6))+'</span> · '+hCoin()+'</div><div><div class="ncTop">'+['Питомцы','Стиль','Дружба','Досье'].map((n,j)=>bt(n,'tab'+j,j===tab)).join('')+'</div>'
+ let html='<div class="ncTop"><div><small>ЗНАКОМСТВО　 '+(ix+1)+' / 15</small><h2>Мои питомцы</h2></div><div>'+bt('Без питомца','none')+bt('Назад','back')+'</div></div><div class="ncGrid"><div><div class="ncFrame"><canvas id="friendPic" width="144" height="94" data-nc="pet"></canvas>'+bt('‹','prev')+bt('›','next')+'</div><h2>'+esc(draft.name||names[ix])+(residents().includes(ix)?' ✓':'')+'</h2><span style="color:#ef997b">'+'♥ '.repeat(Math.min(4,Math.ceil(love(ix)/6)))+'♡ '.repeat(4-Math.ceil(love(ix)/6))+'</span> · '+hCoin()+'</div><div><div class="ncTop">'+['Питомцы','Стиль','Дружба','Досье'].map((n,j)=>bt(n,'tab'+j,j===tab)).join('')+'</div>'
  if(!tab)html+=cards()
  if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>k==='tone'?'<div class="colname">Окрас · '+tones[draft.tone||0]+'</div>'+swatches():'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+looks[k][draft[k]||0]+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
  if(tab===2)html+='<h3>Доверие · '+love(ix)+' / 24</h3><p>Уход добровольный. Дружба не убывает, пока вас нет. '+(ix===5?'Покормите рыбок у аквариума.':'Погладьте друга в кабинете, наполните миски или поиграйте с ним. Он сам выберет время для отдыха.')+'</p>'
  if(tab===3)html+='<h3>'+names[ix]+'</h3><p>Любимое угощение — '+food[ix].toLowerCase()+'. '+['Греется у камина.','Бежит за мячом.','Прячет морковь.','Сопит во сне.','Изучает ковёр.','Танцуют у водорослей.','Любит охотиться за мячом.','Слушает дождь.','Просыпается к полуночи.','Любит прятаться.','Моет лапы.','Никуда не спешит.','Запасает еду.','Считает орешки.','Любит темноту.'][ix]+'</p>'
- html+='<div class="ncBuy">'+bt(price?'Открыть · '+price+' монет':pet()===ix?'Сохранить':'Взять в кабинет','save',true)+(price?bt((id.startsWith('pet')?'Питомец':'Предмет')+' · Реклама '+(h.ads[id]||0)+'/'+need,'ad'):'')+'</div></div></div>'
+ html+='<div class="ncBuy">'+pairControls(price)+(price?bt((id.startsWith('pet')?'Питомец':'Предмет')+' · Реклама '+(h.ads[id]||0)+'/'+need,'ad'):'')+'</div></div></div>'
  UI.modal(html,{cls:'friends'});portrait();if($('petName'))$('petName').oninput=e=>draft.name=e.target.value
 }
 function hCoin(){return (SAVE.coins||0)+' монет'}
@@ -105,16 +105,19 @@ async function choose(k){
  let h=cfg()
  if(k==='pet'){heart=now+1100;return}
  if(k==='back'){UI.closeModal(true);return}
- if(k==='none'){h.pet=-1;saveNow();UI.closeModal(true);return}
+ if(k==='remove'){setPair(h,residents().filter(i=>i!==ix));saveNow();return album(ix,0)}
+ if(k==='none'){setPair(h,[]);saveNow();UI.closeModal(true);return}
  if(k==='prev'||k==='next')return album(ix+(k==='prev'?-1:1),tab)
  if(k.startsWith('id'))return album(+k.slice(2),1)
  if(k.startsWith('tab'))return album(ix,+k.slice(3),true)
  if(k.startsWith('dye'))draft.tone=+k.slice(3)
  if(k==='reset')draft={name:draft.name}
- if(k==='save'){
+ if(k==='save'||k==='swap0'||k==='swap1'){
  let list=bill(),cost=list.reduce((a,v)=>a+v[1],0)
  if(cost>SAVE.coins)return UI.toast('Не хватает монет','red')
- SAVE.coins-=cost;list.forEach(([k])=>h.own[k]=true);h.pet=ix;h.styles[ix]={...draft};saveNow();UI.closeModal(true);SFX.good();return}
+ SAVE.coins-=cost;list.forEach(([k])=>h.own[k]=true);let ids=residents()
+ if(!ids.includes(ix)){if(ids.length===2)ids[k==='swap0'?0:1]=ix;else ids.push(ix);setPair(h,ids)}
+ h.styles[ix]={...draft};saveNow();UI.closeModal(true);SFX.good();return}
  if(k==='ad'){
  let id=actionKey;if(!id)return;locked=true;try{if(await ADS.rewarded('Питомцы · '+names[ix])){h.ads[id]=(h.ads[id]||0)+1;if(h.ads[id]>=(id.startsWith('pet')?2:1))h.own[id]=true;saveNow()}else UI.toast('Награда не получена')}finally{locked=false}}
  let f=k.slice(1);if(looks[f])draft[f]=((draft[f]||0)+(k[0]==='l'?-1:1)+looks[f].length)%looks[f].length

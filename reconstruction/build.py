@@ -7,7 +7,7 @@ def patch(a,b):
  assert a in s,a
  s=s.replace(a,b,1)
 patch('</head>','<style>'+read('style.css')+'</style></head>')
-patch('(function boot(){','\n'.join(read(f+'.js') for f in ['pets','office','materials','details','cases'])+';\n(function boot(){')
+patch('(function boot(){','\n'.join(read(f+'.js') for f in ['pets','study','figures','living','office','materials','details','cases'])+';\n(function boot(){')
 patch('const v={menu:',"const v={home:'vHome',menu:")
 patch("if(STATE.screen==='scene')this.mountScene();","if(STATE.screen==='scene')this.mountScene();if(STATE.screen==='home')NC.start();")
 patch('  vMenu(){','  vHome(){return NC.home()},\n  vMenu(){')
@@ -40,7 +40,7 @@ s=s[:a]+"""function paintThumbs(){
 """+s[b:]
 patch("if(!t)return;unlockAudio();const a=t.dataset.act;", "if(!t)return;unlockAudio();const a=t.dataset.act;if(a==='ask'&&UI._tw)UI._twDone();")
 exec(read("more.py"))
-out=Path('../live/restored');out.mkdir(exist_ok=True)
+out=Path('../live/restored');out.mkdir(exist_ok=True,parents=True)
 def emit(k,body):
  p=out/k;p.mkdir(exist_ok=True);(p/'index.html').write_text(body)
  with zipfile.ZipFile(out/(k+'.zip'),'w',zipfile.ZIP_DEFLATED) as z:z.write(p/'index.html','index.html')
