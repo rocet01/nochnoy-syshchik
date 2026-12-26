@@ -22,7 +22,7 @@ function pairControls(price){
 }
 const icons={
  ball:['...####...','..#wwwr#..','.#wwrrrd#.','#wwrrrddd#','#wrrrddww#','#rrrddwwg#','#rrddwwgg#','.#ddwwgg#.','..#wggg#..','...####...'],
- yarn:['...#####...','..#acccb#..','.#bccbaac#.','#acbbaaacb#','#cbbaaaccb#','#baabccbaa#','#aaccbaaab#','.#cbaaabb#.','..#aabbb#..','...#####...'],
+ yarn:['...#####...','..#accca#..','.#caaccab#.','#cccaacbac#','#abccabacc#','#aabcbacbb#','#cabbacbbc#','.#baccbcc#.','..#cbccb#..','...#####...'],
  mouse:['...##.......','..#pp#..##..','..#gg#.#pp#.','.##llllgg#..','#llwlllgll#.','#gglllgg#lg#','#gggggggllp#','.##########.'],
  paper:['..###..','. #wlw##'.replace(' ',''),'#wlllg#','#glwwl#','.#glg#.','..###..'],
  cap:['.###.','#ttg#','#tbb#','.###.'],
@@ -32,7 +32,7 @@ const icons={
 }
 const colorsToy={'#':'#17141f',w:'#efdbb7',l:'#c0ab8e',g:'#746264',r:'#c24e3a',d:'#793539',a:'#64969b',b:'#335662',c:'#487987',p:'#d37e78',t:'#c5a060',y:'#e5aa47',o:'#ad6633',f:'#7e9a58',h:'#4d6646'}
 const toy=(name,x,y,q=0)=>{
- let rows=icons[name];g.save();g.translate(I(x),I(y));R(-3,0,7,1,'#090917aa');g.translate(0,-I(rows.length/2));g.rotate(Math.PI*.5*q)
+ let rows=icons[name];g.save();g.translate(I(x),I(y));penumbra(0,0,Math.max(4,rows[0].length*.72),2,'#0b0a15b0');g.translate(0,-I(rows.length/2));g.rotate(Math.PI*.5*q)
  rows.forEach((row,j)=>[...row].forEach((key,k)=>{if(colorsToy[key])dot(k-Math.floor(row.length/2),j-Math.floor(rows.length/2),colorsToy[key])}));g.restore()
 }
 function loose(name,x,y){return {name,x,y,vx:0,vy:0,roll:0,bump:0}}
@@ -66,7 +66,7 @@ function placePets(add){
  for(let t of toys)add('play',t.x,t.y,11,10,['Мяч','Клубок','Мышка'][toys.indexOf(t)]+' · поиграть',()=>{
  let q=Math.floor(t.roll)%4
  if(t.name==='mouse'){R(t.x-10,t.y-4,5,1,'#a9807e');R(t.x-11,t.y-7,1,4,'#a9807e');q=0}
- if(t.name==='yarn'){R(t.x+3,t.y-1,7,1,'#47727e');R(t.x+9,t.y-3,4,1,'#47727e');dot(t.x+9,t.y-2,'#47727e')}
+ if(t.name==='yarn')threadArt(t)
  toy(t.name,t.x,t.y,q)
  },true,{a:t})
  for(let [j,i] of active().entries()){
@@ -80,7 +80,7 @@ function placePets(add){
  },true,{i})
  }
  let b=active().slice().sort((a,b)=>dist(friend(a),hero)-dist(friend(b),hero))[0]
- add('bath',25,131,24,14,'Искупать · '+tag(b),()=>{box(14,120,22,10,'#75878a');R(13,120,24,2,'#dad8bf');R(16,122,18,3,'#67a6bc');R(17,130,3,2,edge);R(30,130,3,2,edge);toy('duck',32,123)},true,{i:b})
+ add('bath',25,131,24,14,'Искупать · '+tag(b),()=>{bathArt()},true,{i:b})
 }
 function care(o){
  let k=o.k
@@ -100,7 +100,7 @@ function care(o){
 }
 function simulation(dt,dx,dy){
  if(dirty())for(let a of scraps)scatter(a,dt,hero.x,hero.y,dx,dy)
- if(active().length)for(let a of toys)scatter(a,dt,hero.x,hero.y,dx,dy)
+ if(active().length)for(let a of toys){scatter(a,dt,hero.x,hero.y,dx,dy);if(a.name==='yarn')followThread(a)}
  for(let [j,i] of active().entries()){
  let a=friend(i)
  if(now>a.next){
@@ -113,4 +113,23 @@ function simulation(dt,dx,dy){
  if(p){let v=Math.min(1,(i===4?12:a.task==='play'&&a.end>now?73:39)*dt/Math.max(.01,dist(p,a)));if(Math.abs(p.x-a.x)>.1)a.left=p.x<a.x;a.x+=(p.x-a.x)*v;a.y+=(p.y-a.y)*v;if(v===1)a.path.pop()}
  if(a.task==='play'&&a.end>now&&dist(a,a.toy)<8&&a.toy.bump<now){a.toy.bump=now+750;a.toy.vx=a.x<156?66:-66;a.toy.vy=(a.y<100?1:-1)*36;a.next=now+300;a.heart=now+600}
  }
+}
+
+// Каждое звено хранит положение на полу, даже когда сам клубок поворачивается.
+function followThread(t){
+ const length=12
+ if(!t.thread)t.thread=Array.from({length},(_,i)=>({x:t.x+i+1,y:t.y-1+Math.sin(i*.54)}))
+ let p={x:t.x,y:t.y-1}
+ for(let a of t.thread){
+ let dx=a.x-p.x,dy=a.y-p.y,d=Math.hypot(dx,dy)||1
+ let k=1/d
+ a.x=p.x+dx*k;a.y=p.y+dy*k
+ if(!free(a.x,a.y)){a.x=p.x;a.y=p.y}
+ p=a
+ }
+}
+function threadArt(t){
+ if(!t.thread)return
+ for(let a of t.thread)dot(a.x,a.y+1,'#15132380')
+ for(let a of t.thread)dot(a.x,a.y,'#639597')
 }

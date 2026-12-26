@@ -44,9 +44,9 @@ function roomBase(){
  g.restore()
 
 }
-function furnitureArt(type,x,y){
+function furnitureArt(type,x,y,scene=null){
  g.save();g.translate(x,y)
- let rng=mulberry32(484+x),h=cfg()
+ let rng=mulberry32(484+x+(scene?.variant||0)*157),h=scene||cfg()
  if(type==='desk'){
  // Гнутые тумбы и сукно стола, зелёная лампа, телефон и открытое дело.
  R(-27,-19,54,19,ink);R(-9,-9,18,9,'#24181d')
@@ -71,10 +71,10 @@ function furnitureArt(type,x,y){
  for(let i of [-20,17])R(i,-5,4,5,ink)
  panel(-22,-27,44,24,ink,'#55404a','#2a252e')
  for(let i of [-19,0]){
- panel(i,-25,19,12,'#282025','#705456','#624044')
+ panel(i,-25,19,12,'#282025','#705456',scene?.fab||'#624044')
  R(i+2,-23,15,1,'#835356');R(i+1,-14,17,1,'#36232e')
  for(let n of [4,13]){R(i+n,-20,2,2,'#392431');R(i+n,-18,2,1,'#936464')}
- panel(i,-13,19,8,'#37222a','#95635b','#724144')}
+ panel(i,-13,19,8,'#37222a','#95635b',scene?.fab||'#724144')}
  for(let x of [-18,1]){
  R(x,-11,16,1,'#aa665453');R(x,-7,16,1,'#48202b80')
  R(x,-23,1,9,'#bd7d6455');R(x+16,-24,1,10,'#35182673')
@@ -84,13 +84,16 @@ function furnitureArt(type,x,y){
  for(let i of [-24,18]){panel(i,-19,7,16,ink,'#98655e','#63363c');R(i+1,-16,5,2,'#48272d');dot(i+3,-7,brass)}
  panel(-16,-20,9,8,'#392431','#8c624d','#ad7a55');R(-14,-18,5,4,'#94604a')
  }else if(type==='lamp'){
+ if(!scene){R(-8,-2,16,2,'#171322');R(-6,-3,12,2,'#664a3a');R(4,-25,1,9,'#735c3e');R(4,-17,2,2,gold)}
  R(-5,-2,10,2,ink);R(-3,-3,6,2,'#88704e');R(-1,-28,3,25,ink);R(0,-26,1,23,'#94704b')
  for(let j=0;j<10;j++){let w=5+Math.floor(j/3);R(-w,-34+j,w*2,1,h.lights?['#bc7945','#d09355','#daa263'][j%3]:'#6c4d46')}
  R(-8,-25,16,2,'#684332');R(-6,-24,12,1,h.lights?'#ffe2a0':'#968376')
+ for(let k=-2;k<=2;k++)for(let j=0;j<9;j++)dot(k*(2+j*.15),-34+j,k%2?'#f3ce7e45':'#50261b33')
+ if(h.lights)R(-6,-25,12,1,'#f1c881')
  }else if(type==='clock'){
  panel(-7,-33,14,32,ink,'#715348','#412c30');panel(-5,-27,10,23,'#966344','#261b20','#161421')
  R(-8,-4,16,4,'#553931');R(-7,-4,14,1,'#856346')
- R(-1,-27,1,18,brass);let t=I(Math.sin(now*.003)*2);R(-2+t,-12,5,6,'#b68952');R(-1+t,-11,2,4,'#e3b771')
+ if(!scene){R(-1,-27,1,18,brass);let t=I(Math.sin(now*.003)*2);R(-2+t,-12,5,6,'#b68952');R(-1+t,-11,2,4,'#e3b771')}
  panel(-9,-43,18,16,ink,'#75554a','#422f34')
  for(let k=-5;k<6;k++){let w=I(Math.sqrt(32-k*k));R(-w,-35+k,2*w,1,'#cab698')}
  for(let j=0;j<12;j++)dot(Math.sin(j*Math.PI/6)*4.5,-35+Math.cos(j*Math.PI/6)*4.5,'#734d39');R(0,-39,1,5,'#473637');R(-2,-35,3,1,'#473637');R(-10,-44,20,2,'#684635')
@@ -102,7 +105,11 @@ function furnitureArt(type,x,y){
  for(let i=0;i<6;i++){R(i*5-15,-7,6,5,'#68392e');R(i*5-15,-6,5,2,'#301e22')}
  if(h.fire){
  for(let i=0;i<10;i++){let x=-14+i*3,t=now/217+i*3,ht=I(7+Math.sin(t)*3+Math.cos(i+t/2)*3)
- R(x,-6-ht,3,ht+1,'#bf5129');R(x,-5-ht*.65,2,ht*.64,'#ed8e3e');R(x+1,-4-ht*.4,2,ht*.35,'#ffcf69')}
+ for(let n=0;n<ht;n++){
+ let u=x+I(Math.sin(t+n*.42)*n*.15)
+ R(u,-6-n,n<ht*.65?4:2,1,n<ht*.38?'#ef993c':n<ht*.72?'#cf662c':'#ac492a')
+ if(n<ht*.38)R(u+1,-6-n,2,1,'#ffcf74')
+ }}
  fx(0,-11,20,'#ff892947')}
  for(let i=-14;i<=14;i+=4)R(i,-12,1,10,'#332127')
  R(-17,-9,34,1,'#322129');R(-25,-3,50,3,'#39232c')
@@ -244,4 +251,15 @@ function fern(h){
  }
  g.restore()
  }
+}
+function bathArt(){
+ penumbra(25,131,15,3,'#130f1eb0')
+ for(let x of [17,30]){R(x,128,3,4,ink);R(x+1,130,1,1,gold)}
+ for(let j=0;j<9;j++){
+ let w=11-I(j*j/25)
+ R(25-w,121+j,2*w,1,ink);R(26-w,121+j,2*w-2,1,j<5?'#8c9ca1':'#667885')
+ }
+ R(13,120,24,4,'#d2c8b6');R(14,120,22,3,'#eee0c8');R(15,120,20,3,'#40586c');R(16,121,18,2,'#6698a8')
+ R(18,125,2,2,'#b0bec0');R(15,115,1,6,gold);R(16,114,3,1,gold);R(18,115,1,2,brass)
+ R(20+Math.sin(now*.003)*2,121,4,1,'#9fc2c6');toy('duck',31,122+I(Math.sin(now*.004)*.6))
 }
