@@ -1,0 +1,20 @@
+.ncRoom #cv{left:50%!important;top:50%!important;transform:translate(-50%,-50%);image-rendering:pixelated}
+.ncRoom .hud-top button{pointer-events:auto}
+.ncRoom #homeAct[hidden]{display:none}
+.mbox.friends{max-width:920px;background:#151c2b;border:1px solid #67513b;border-radius:10px}
+.ncGrid{display:grid;grid-template-columns:42% 1fr;gap:22px}
+.ncTop,.ncBuy{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:5px 0 10px}
+.ncTop .btn.sm,.ncBuy .btn.sm,.ncList .btn.sm{font:600 14px system-ui;min-height:34px;padding:7px 10px;border-radius:5px;box-shadow:none}
+.ncGrid .primary,.ncBuy .primary{background:#e3b273;color:#211721}
+.ncList{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0}
+.friends small,.ncEgg small,#modal small{color:#edb978;letter-spacing:1px;font:12px system-ui}
+.friends h2,#modal .mbox h2{font:bold 26px Georgia,serif;color:#ffebc9;margin:5px 0 12px}
+.ncFrame{position:relative;margin-bottom:12px}
+#friendPic{width:100%;display:block;image-rendering:pixelated;border-radius:6px;cursor:pointer}
+.ncFrame button{position:absolute;top:40%;border-radius:50%;width:36px;height:36px;min-height:0;padding:0;background:#0a0c18bd;color:#ffcf83;border:1px solid #976c3e;box-shadow:none;font:25px Georgia}
+.ncFrame button:first-of-type{left:6px}.ncFrame button:last-of-type{right:6px}
+#petName{font:16px system-ui;width:100%;padding:9px;margin-bottom:8px;user-select:text;color:#fff1d7;background:#101726;border:1px solid #51473d}
+.ncEgg{width:100%;display:flex;gap:18px;justify-content:flex-start;text-align:left;margin-bottom:10px}.ncEgg small{display:block}.ncStep{padding:8px 12px;background:#242e42;border-left:3px solid #d6aa64}.ncSignal{font:36px monospace;text-align:center;background:#111825;color:#efb66b}
+#qs button{touch-action:manipulation;pointer-events:auto;min-height:42px}
+.scene:not(.ncRoom) #cv{filter:saturate(.77) contrast(.96)}
+@media(max-width:700px){.ncGrid{grid-template-columns:1fr;gap:5px}.mbox.friends{padding:12px}.ncFrame{max-width:290px;margin:0 auto}.ncTop .btn.sm,.ncList .btn.sm{padding:5px;font-size:12px}.friends h2{font-size:19px}.ncRoom .hb-left{flex-direction:column;gap:7px}.ncRoom .act{right:50%;transform:translateX(50%);max-width:95vw;bottom:135px;border-radius:4px;min-height:41px}.ncRoom .hb-left .btn{min-height:34px;padding:8px}.ncRoom .hud-top{padding:7px}.ncList{margin:8px 0}.ncRoom .pill{font-size:13px}}
