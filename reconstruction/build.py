@@ -7,7 +7,7 @@ def patch(a,b):
  assert a in s,a
  s=s.replace(a,b,1)
 patch('</head>','<style>'+read('style.css')+'</style></head>')
-patch('(function boot(){','\n'.join(read(f+'.js') for f in ['pets','office','details','cases'])+';\n(function boot(){')
+patch('(function boot(){','\n'.join(read(f+'.js') for f in ['pets','office','materials','details','cases'])+';\n(function boot(){')
 patch('const v={menu:',"const v={home:'vHome',menu:")
 patch("if(STATE.screen==='scene')this.mountScene();","if(STATE.screen==='scene')this.mountScene();if(STATE.screen==='home')NC.start();")
 patch('  vMenu(){','  vHome(){return NC.home()},\n  vMenu(){')
@@ -52,3 +52,13 @@ emit('game',web)
 emit('yandex',web.replace("PLATFORM='web'","PLATFORM='yandex'").replace('</head>','<script src="/sdk.js"></script></head>'))
 exec(read("recover.py"))
 emit("pikabu",s)
+ok=web.replace("PLATFORM='web'","PLATFORM='ok'").replace('</head>','<script defer src="https://api.ok.ru/js/fapi5.js"></script><script>'+read('ok.js')+'</script></head>')
+ok=re.sub('  placeholders:PLATFORM.*','  placeholders:false',ok)
+ok=ok.replace('  SDK.init();','  // Инициализация FAPI при загрузке страницы')
+ok=ok.replace('if(SDK.vk){this.pauseAll();ok=',"""if(PLATFORM==='ok'){
+ SDK.pause();try{ok=await NoirOK.reward();if(ok){SAVE.adsWatched=(SAVE.adsWatched||0)+1;save()}else UI.toast('Реклама сейчас недоступна или прервана')}
+ finally{this.busy=false;if(!document.hidden)SDK.resume()}
+ }else if(SDK.vk){this.pauseAll();ok=""")
+ok=ok.replace('if(document.hidden){MUSIC.stop();AMB.stop();','if(document.hidden){SDK.paused=true;MUSIC.stop();AMB.stop();').replace('else{if(AC)try{AC.resume()', 'else if(!ADS.busy){SDK.paused=false;if(AC)try{AC.resume()')
+ok=re.sub('Таблица лидеров работает в Яндекс[^<]*','Рекорды на этом устройстве.',ok)
+emit('ok',ok)

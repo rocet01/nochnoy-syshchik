@@ -36,3 +36,8 @@ patch('app.innerHTML=this[v]();',"""app.innerHTML=this[v]();
         area.appendChild(b)}catch{}
       }
     }""")
+patch('NC.grain(cv,type);','NC.material(cv,type,v,pal);NC.grain(cv,type);')
+patch("NC.grain(cv,'person');","NC.material(cv,'person',0);NC.grain(cv,'person');")
+patch('NC.doors(x,M,cx,cy);','NC.doors(x,M,cx,cy);NC.litter(x,M,cx,cy,t);')
+patch("P(27,my,8,2,'#5a3a1e');P(33,my-5,5,6,'#3a2410');P(33,my-5,5,1,'#5a3a1e');P(34,my-8,1,3,'#8a92a0');P(36,my-11,1,3,'#8a92a0')","P(26,my+1,4,1,'#412b23');P(30,my+2,5,1,'#412b23');P(34,my-1,4,5,'#482e22');P(34,my-1,4,1,'#966042');P(36,my-4,1,2,'#9294a1')")
+patch('setTimeout(()=>tutorialOffer(),700)',"setTimeout(()=>{if(STATE.screen==='menu'&&!$('modal').classList.contains('on'))tutorialOffer()},700)")

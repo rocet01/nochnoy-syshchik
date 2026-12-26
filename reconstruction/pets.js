@@ -24,7 +24,7 @@ function animal(i,s,x,y,flip=false,nap=false){
  }else{
  if([0,1,6,10,13].includes(i)){box(-9,-8+w,5,7,a);box(-10,-12+w,5,7,b);R(-9,-11+w,3,2,i===10?edge:cream)}
  if(i===9)for(let n=0;n<6;n++)R(-8+n*2,-13+(n%2),2,9,'#69453c')
- if(i===14)for(let f of [-1,1]){g.save();g.scale(f,1);R(4,-11+w,6,7,b);R(8,-13+w,4,6,b);R(11,-14+w,2,5,edge);R(7,-8+w,1,4,h);g.restore()}
+ if(i===14)for(let f of [-1,1]){g.save();g.scale(f,1);R(4,-11+w,6,7,b);R(8,-13+w,4,6,b);R(11,-14+w,2,5,edge);R(9,-7+w,2,2,b);R(6,-5+w,2,2,b);R(7,-8+w,1,4,h);g.restore()}
  box(-5,-8,11,8,i===11?'#486844':b);R(-2,-6,5,5,cream);R(-5,-2,3,2,b);R(3,-2,3,2,b)
  if(nap)g.translate(0,3);else g.translate(0,-Math.max(0,w));
  for(let f of [-1,1]){
@@ -38,11 +38,12 @@ function animal(i,s,x,y,flip=false,nap=false){
  if(s.skin===3){R(-5,-12,11,3,'#41426a');dot(0,-11,cream)}
  const ey=i===7?-13:-10;eye(-4,ey);eye(3,ey);R(-2,-6,5,2,i===3?'#bc525a':cream);R(0,-7,1,2,edge);
  if(i===3){dot(-1,-5,edge);dot(1,-5,edge)}if(i===8)R(0,-7,2,2,'#e29a39')
+ dress(i,s,b,h,a)
  if(s.wear){R(-5,-4,11,2,['','#b74039','#345d70','#c09041'][s.wear]);R(2,-3,2,3,'#914139')}
  if(s.eyes){g.strokeStyle=edge;for(let n of s.eyes===1?[-5,2]:[2])g.strokeRect(n+.5,ey-.5,3,4)}
  }
  let top=i===4?-11:i===7?-16:-14
- if(s.hat===1){R(-3,top-2,3,3,'#d74a5c');R(1,top-2,3,3,'#d74a5c');R(0,top-1,1,2,cream)}
+ if(s.hat===1){g.translate(i===4?0:-2,0);R(-3,top-2,3,3,'#d74a5c');R(1,top-2,3,3,'#d74a5c');R(0,top-1,1,2,cream)}
  if(s.hat===2){box(-3,top-5,7,6,'#36354a');R(-5,top,11,1,edge);R(-2,top-1,5,1,brass)}
  if(s.hat===3){R(-5,top-2,9,3,'#923244');R(-1,top-3,2,1,'#cd6562')}
  g.restore()
@@ -60,9 +61,15 @@ function tankArt(x,y,s){
  animal(5,s,x,y-16)
 }
 function portrait(){
- let cv=$('friendPic');if(!cv)return;g=cv.getContext('2d');R(0,0,144,94,'#30252c');city(10,1,124,56)
- R(0,60,144,35,'#4c3536');for(let j=61;j<95;j+=8)R(0,j,144,1,'#37252b')
+ let cv=$('friendPic');if(!cv)return;paintCards();g=cv.getContext('2d');R(0,0,144,94,'#30252c');city(10,1,124,56)
+ R(0,60,144,35,'#4c3536');
+ box(104,5,10,10,'#dac495');R(107,4,8,8,'#223453')
+ for(let n=0;n<4;n++)R(14+6*n,20,1,2,cream)
+ R(15,44,12,2,brass);R(17,37,8,7,'#c08042');R(20,45,2,14,brass);fx(21,44,27,'#ffd27464')
+ for(let j=61;j<95;j+=8)R(0,j,144,1,'#37252b')
  box(12,65,120,23,'#803c37');R(16,68,112,17,brass);R(17,69,110,15,'#663333')
+ for(let k=0;k<12;k++)R(19+k*9,83,2,1,brass)
+ R(112,75,11,2,edge);R(115,73,7,2,cream);R(114,72,5,1,cream)
  g.save();if(ix===5){g.scale(2,2);tankArt(36,43,draft)}else{g.translate(72,79-(heart>now?3:0));g.scale(2.65,2.65);animal(ix,draft,0,0)}g.restore()
  if(heart>now)drawHeart(89,22+I((heart-now)/100))
 }
@@ -85,8 +92,8 @@ function album(next=pet()<0?0:pet(),t=0,keep=false){
  let h=cfg(),cost=bill(),price=cost.reduce((a,v)=>a+v[1],0),id=cost[0]?.[0],need=id?.startsWith('pet')?2:1
  actionKey=id
  let html='<div class="ncTop"><div><small>ЗНАКОМСТВО　 '+(ix+1)+' / 15</small><h2>Мои питомцы</h2></div><div>'+bt('Без питомца','none')+bt('Назад','back')+'</div></div><div class="ncGrid"><div><div class="ncFrame"><canvas id="friendPic" width="144" height="94" data-nc="pet"></canvas>'+bt('‹','prev')+bt('›','next')+'</div><h2>'+esc(draft.name||names[ix])+(pet()===ix?' ✓':'')+'</h2><span style="color:#ef997b">'+'♥ '.repeat(Math.min(4,Math.ceil(love(ix)/6)))+'♡ '.repeat(4-Math.ceil(love(ix)/6))+'</span> · '+hCoin()+'</div><div><div class="ncTop">'+['Питомцы','Стиль','Дружба','Досье'].map((n,j)=>bt(n,'tab'+j,j===tab)).join('')+'</div>'
- if(!tab)html+='<div class="ncList">'+names.map((n,i)=>bt(n,'id'+i,i===ix)).join('')+'</div>'
- if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+looks[k][draft[k]||0]+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
+ if(!tab)html+=cards()
+ if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>k==='tone'?'<div class="colname">Окрас · '+tones[draft.tone||0]+'</div>'+swatches():'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+looks[k][draft[k]||0]+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
  if(tab===2)html+='<h3>Доверие · '+love(ix)+' / 24</h3><p>Уход добровольный. Дружба не убывает, пока вас нет. '+(ix===5?'Покормите рыбок у аквариума.':'Погладьте друга в кабинете, наполните миски или поиграйте с ним. Он сам выберет время для отдыха.')+'</p>'
  if(tab===3)html+='<h3>'+names[ix]+'</h3><p>Любимое угощение — '+food[ix].toLowerCase()+'. '+['Греется у камина.','Бежит за мячом.','Прячет морковь.','Сопит во сне.','Изучает ковёр.','Танцуют у водорослей.','Любит охотиться за мячом.','Слушает дождь.','Просыпается к полуночи.','Любит прятаться.','Моет лапы.','Никуда не спешит.','Запасает еду.','Считает орешки.','Любит темноту.'][ix]+'</p>'
  html+='<div class="ncBuy">'+bt(price?'Открыть · '+price+' монет':pet()===ix?'Сохранить':'Взять в кабинет','save',true)+(price?bt((id.startsWith('pet')?'Питомец':'Предмет')+' · Реклама '+(h.ads[id]||0)+'/'+need,'ad'):'')+'</div></div></div>'
@@ -102,6 +109,7 @@ async function choose(k){
  if(k==='prev'||k==='next')return album(ix+(k==='prev'?-1:1),tab)
  if(k.startsWith('id'))return album(+k.slice(2),1)
  if(k.startsWith('tab'))return album(ix,+k.slice(3),true)
+ if(k.startsWith('dye'))draft.tone=+k.slice(3)
  if(k==='reset')draft={name:draft.name}
  if(k==='save'){
  let list=bill(),cost=list.reduce((a,v)=>a+v[1],0)

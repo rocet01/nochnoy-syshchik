@@ -49,5 +49,5 @@ function doors(ctx,M,cx,cy){
  ctx.restore()
  }
 }
-return {grain,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y),album,eggList}
+return {grain,material,litter,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y),album,eggList}
 })()

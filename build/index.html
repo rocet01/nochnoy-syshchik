@@ -413,6 +413,8 @@ b,strong{font-weight:700}
 #qs button{touch-action:manipulation;pointer-events:auto;min-height:42px}
 .scene:not(.ncRoom) #cv{filter:saturate(.77) contrast(.96)}
 @media(max-width:700px){.ncGrid{grid-template-columns:1fr;gap:5px}.mbox.friends{padding:12px}.ncFrame{max-width:290px;margin:0 auto}.ncTop .btn.sm,.ncList .btn.sm{padding:5px;font-size:12px}.friends h2{font-size:19px}.ncRoom .hb-left{flex-direction:column;gap:7px}.ncRoom .act{right:50%;transform:translateX(50%);max-width:95vw;bottom:135px;border-radius:4px;min-height:41px}.ncRoom .hb-left .btn{min-height:34px;padding:8px}.ncRoom .hud-top{padding:7px}.ncList{margin:8px 0}.ncRoom .pill{font-size:13px}}
+.mbox.friends{animation:none}.petTiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.petTiles button,.ncSwatches button{display:grid;place-items:center;border:1px solid #394561;border-radius:5px;color:#f0dfc6;background:#202d46;overflow:hidden;min-width:0;padding:4px}.petTiles span{font:12px system-ui;min-height:28px}.petTiles canvas{width:100%;image-rendering:pixelated}.ncSwatches{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0 13px}.ncSwatches i{width:24px;height:24px;box-shadow:0 1px 0 #ffffff66 inset,0 0 0 1px #131826}.ncSwatches .picked,.petTiles .picked,.petTiles button:hover,.ncSwatches button:hover{border-color:#ffbd70;background:#47362e}.ncGrid>div:last-child>.ncTop:first-child{background:#0e1421;display:grid;grid-template-columns:repeat(4,1fr);border-radius:6px;padding:3px;gap:1px}.ncGrid>div:last-child>.ncTop:first-child button{background:none;color:#a2adbf;font-size:13px;padding:4px}.ncGrid>div:last-child>.ncTop:first-child .primary{background:#343142;color:#ffd48a;box-shadow:0 2px #ecb468}.ncBuy{display:flex;margin-top:12px}.ncBuy .btn{flex-grow:1;min-height:44px}.ncTop>div{display:flex;align-items:center;gap:10px}.ncGrid h2{margin-top:10px!important}.ncRadio canvas{width:100%;image-rendering:pixelated}.menu-panel{justify-content:safe center}.friends .colname{font-size:14px;color:#c0c9d6}
+@media(max-width:540px){.ncGrid>div:last-child>.ncTop:first-child button{font-size:11px}.ncGrid .ncFrame{max-width:240px}.ncTop>div{gap:4px}.petTiles{gap:3px}.petTiles span{font-size:11px}.ncGrid h2{margin-bottom:1px!important}.ncTop{margin-bottom:6px}.ncGrid .ncBuy{margin-top:6px}}
 </style></head>
 <body>
 <div id="app"></div>
@@ -3432,7 +3434,7 @@ const SPR={
     const ot=OT[type]||{tw:1,th:1,ph:16};const w=ot.pw||ot.tw*TS,h=ot.ph;const v=((o&&o.v)||0)%8;
     const key=type+'|'+v+'|'+(o&&o.state||'')+'|'+(o&&o.dir||'')+'|'+(pal?pal.wood+pal.fab+pal.acc+(pal.snow?'s':''):'');
     let cv=this.cache.get(key);if(cv)return cv;
-    cv=mkCanvas(w+2,h+2);c=cv.getContext('2d');c.translate(1,1);(D[type]||D.crate)(w,h,pal||PAL.study,o||{},v);c.setTransform(1,0,0,1,0,0);outline(cv,OL);NC.grain(cv,type);
+    cv=mkCanvas(w+2,h+2);c=cv.getContext('2d');c.translate(1,1);(D[type]||D.crate)(w,h,pal||PAL.study,o||{},v);c.setTransform(1,0,0,1,0,0);outline(cv,OL);NC.material(cv,type,v,pal);NC.grain(cv,type);
     this.cache.set(key,cv);return cv;
   },
   face(d,pal){const key='F'+d.type+d.w+'|'+(d.v%4)+'|'+(pal?pal.fab+pal.acc:'');let cv=this.cache.get(key);if(cv)return cv;
@@ -3755,7 +3757,7 @@ const CHAR={cache:new Map(),
     cv=mkCanvas(18,32);const x=cv.getContext('2d');
     if(dir==='dl'||dir==='ul'){x.translate(18,0);x.scale(-1,1);x.drawImage(this.raw(a,dir==='dl'?'dr':'ur',f),0,0);x.setTransform(1,0,0,1,0,0)}
     else x.drawImage(this.raw(a,dir,f),0,0);
-    outline(cv,OL);NC.grain(cv,'person');this.cache.set(key,cv);return cv},
+    outline(cv,OL);NC.material(cv,'person',0);NC.grain(cv,'person');this.cache.set(key,cv);return cv},
   /* кадр без обводки; диагональные ракурсы собираются из прямых */
   raw(a,dir,f){
     if(dir==='dr'||dir==='ur')return this.quarter(a,dir,f);
@@ -3884,7 +3886,7 @@ function drawPortrait(cv,a,mood){
   if(a.scar){const sc='#e05a46';P(27,10,2,3,sc);P(25,12,3,2,sc);P(26,14,2,3,sc);P(25,16,2,1,sc);P(28,10,1,1,'#ff8a70')}
   if(a.bleed){P(23,ey+7,1,3,'#c01818');P(22,ey+9,1,1,'#c01818')}
   if(a.eyepatch){P(13,18,22,1,'#111');P(26,19,7,6,'#111');P(27,20,2,1,'#2e2e34')}
-  if(a.pipe){P(27,my,8,2,'#5a3a1e');P(33,my-5,5,6,'#3a2410');P(33,my-5,5,1,'#5a3a1e');P(34,my-8,1,3,'#8a92a0');P(36,my-11,1,3,'#8a92a0')}
+  if(a.pipe){P(26,my+1,4,1,'#412b23');P(30,my+2,5,1,'#412b23');P(34,my-1,4,5,'#482e22');P(34,my-1,4,1,'#966042');P(36,my-4,1,2,'#9294a1')}
   if(a.scarf){P(13,35,22,4,'#b8282a');P(13,35,22,1,'#d84a44');P(27,38,4,8,'#a02024');P(28,46,2,2,'#d84a44')}
   if(a.wscarf){P(13,35,22,4,'#f0ece4');P(13,35,22,1,'#ffffff');P(16,38,4,10,'#e8e2d8');P(28,38,4,8,'#e8e2d8')}
   if(a.parrot){P(35,32,9,11,'#3aa040');P(36,29,7,5,'#3aa040');P(42,30,3,3,'#e0a020');P(35,37,3,7,'#c02a2a');P(39,30,1,1,'#111');P(36,43,6,2,'#2a7a30')}
@@ -4203,7 +4205,7 @@ const ENG={
   draw(){
     const x=this.ctx,VW=this.VW,VH=this.VH,M=this.M;if(!M)return;
     const cx=Math.round(this.cam.x),cy=Math.round(this.cam.y),t=this.t;
-    x.fillStyle='#05070c';x.fillRect(0,0,VW,VH);x.drawImage(this.mapCv,-cx,-cy);NC.doors(x,M,cx,cy);
+    x.fillStyle='#05070c';x.fillRect(0,0,VW,VH);x.drawImage(this.mapCv,-cx,-cy);NC.doors(x,M,cx,cy);NC.litter(x,M,cx,cy,t);
     /* дождь на стёклах */
     /* вода переливается */
     if(M.hasWater&&M.terr){const x0=Math.max(0,(cx/TS)|0),y0=Math.max(0,(cy/TS)|0),x1=Math.min(M.w-1,((cx+VW)/TS)|0),y1=Math.min(M.h-1,((cy+VH)/TS)|0);
@@ -5267,7 +5269,7 @@ function animal(i,s,x,y,flip=false,nap=false){
  }else{
  if([0,1,6,10,13].includes(i)){box(-9,-8+w,5,7,a);box(-10,-12+w,5,7,b);R(-9,-11+w,3,2,i===10?edge:cream)}
  if(i===9)for(let n=0;n<6;n++)R(-8+n*2,-13+(n%2),2,9,'#69453c')
- if(i===14)for(let f of [-1,1]){g.save();g.scale(f,1);R(4,-11+w,6,7,b);R(8,-13+w,4,6,b);R(11,-14+w,2,5,edge);R(7,-8+w,1,4,h);g.restore()}
+ if(i===14)for(let f of [-1,1]){g.save();g.scale(f,1);R(4,-11+w,6,7,b);R(8,-13+w,4,6,b);R(11,-14+w,2,5,edge);R(9,-7+w,2,2,b);R(6,-5+w,2,2,b);R(7,-8+w,1,4,h);g.restore()}
  box(-5,-8,11,8,i===11?'#486844':b);R(-2,-6,5,5,cream);R(-5,-2,3,2,b);R(3,-2,3,2,b)
  if(nap)g.translate(0,3);else g.translate(0,-Math.max(0,w));
  for(let f of [-1,1]){
@@ -5281,11 +5283,12 @@ function animal(i,s,x,y,flip=false,nap=false){
  if(s.skin===3){R(-5,-12,11,3,'#41426a');dot(0,-11,cream)}
  const ey=i===7?-13:-10;eye(-4,ey);eye(3,ey);R(-2,-6,5,2,i===3?'#bc525a':cream);R(0,-7,1,2,edge);
  if(i===3){dot(-1,-5,edge);dot(1,-5,edge)}if(i===8)R(0,-7,2,2,'#e29a39')
+ dress(i,s,b,h,a)
  if(s.wear){R(-5,-4,11,2,['','#b74039','#345d70','#c09041'][s.wear]);R(2,-3,2,3,'#914139')}
  if(s.eyes){g.strokeStyle=edge;for(let n of s.eyes===1?[-5,2]:[2])g.strokeRect(n+.5,ey-.5,3,4)}
  }
  let top=i===4?-11:i===7?-16:-14
- if(s.hat===1){R(-3,top-2,3,3,'#d74a5c');R(1,top-2,3,3,'#d74a5c');R(0,top-1,1,2,cream)}
+ if(s.hat===1){g.translate(i===4?0:-2,0);R(-3,top-2,3,3,'#d74a5c');R(1,top-2,3,3,'#d74a5c');R(0,top-1,1,2,cream)}
  if(s.hat===2){box(-3,top-5,7,6,'#36354a');R(-5,top,11,1,edge);R(-2,top-1,5,1,brass)}
  if(s.hat===3){R(-5,top-2,9,3,'#923244');R(-1,top-3,2,1,'#cd6562')}
  g.restore()
@@ -5303,9 +5306,15 @@ function tankArt(x,y,s){
  animal(5,s,x,y-16)
 }
 function portrait(){
- let cv=$('friendPic');if(!cv)return;g=cv.getContext('2d');R(0,0,144,94,'#30252c');city(10,1,124,56)
- R(0,60,144,35,'#4c3536');for(let j=61;j<95;j+=8)R(0,j,144,1,'#37252b')
+ let cv=$('friendPic');if(!cv)return;paintCards();g=cv.getContext('2d');R(0,0,144,94,'#30252c');city(10,1,124,56)
+ R(0,60,144,35,'#4c3536');
+ box(104,5,10,10,'#dac495');R(107,4,8,8,'#223453')
+ for(let n=0;n<4;n++)R(14+6*n,20,1,2,cream)
+ R(15,44,12,2,brass);R(17,37,8,7,'#c08042');R(20,45,2,14,brass);fx(21,44,27,'#ffd27464')
+ for(let j=61;j<95;j+=8)R(0,j,144,1,'#37252b')
  box(12,65,120,23,'#803c37');R(16,68,112,17,brass);R(17,69,110,15,'#663333')
+ for(let k=0;k<12;k++)R(19+k*9,83,2,1,brass)
+ R(112,75,11,2,edge);R(115,73,7,2,cream);R(114,72,5,1,cream)
  g.save();if(ix===5){g.scale(2,2);tankArt(36,43,draft)}else{g.translate(72,79-(heart>now?3:0));g.scale(2.65,2.65);animal(ix,draft,0,0)}g.restore()
  if(heart>now)drawHeart(89,22+I((heart-now)/100))
 }
@@ -5328,8 +5337,8 @@ function album(next=pet()<0?0:pet(),t=0,keep=false){
  let h=cfg(),cost=bill(),price=cost.reduce((a,v)=>a+v[1],0),id=cost[0]?.[0],need=id?.startsWith('pet')?2:1
  actionKey=id
  let html='<div class="ncTop"><div><small>ЗНАКОМСТВО　 '+(ix+1)+' / 15</small><h2>Мои питомцы</h2></div><div>'+bt('Без питомца','none')+bt('Назад','back')+'</div></div><div class="ncGrid"><div><div class="ncFrame"><canvas id="friendPic" width="144" height="94" data-nc="pet"></canvas>'+bt('‹','prev')+bt('›','next')+'</div><h2>'+esc(draft.name||names[ix])+(pet()===ix?' ✓':'')+'</h2><span style="color:#ef997b">'+'♥ '.repeat(Math.min(4,Math.ceil(love(ix)/6)))+'♡ '.repeat(4-Math.ceil(love(ix)/6))+'</span> · '+hCoin()+'</div><div><div class="ncTop">'+['Питомцы','Стиль','Дружба','Досье'].map((n,j)=>bt(n,'tab'+j,j===tab)).join('')+'</div>'
- if(!tab)html+='<div class="ncList">'+names.map((n,i)=>bt(n,'id'+i,i===ix)).join('')+'</div>'
- if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+looks[k][draft[k]||0]+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
+ if(!tab)html+=cards()
+ if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>k==='tone'?'<div class="colname">Окрас · '+tones[draft.tone||0]+'</div>'+swatches():'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+looks[k][draft[k]||0]+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
  if(tab===2)html+='<h3>Доверие · '+love(ix)+' / 24</h3><p>Уход добровольный. Дружба не убывает, пока вас нет. '+(ix===5?'Покормите рыбок у аквариума.':'Погладьте друга в кабинете, наполните миски или поиграйте с ним. Он сам выберет время для отдыха.')+'</p>'
  if(tab===3)html+='<h3>'+names[ix]+'</h3><p>Любимое угощение — '+food[ix].toLowerCase()+'. '+['Греется у камина.','Бежит за мячом.','Прячет морковь.','Сопит во сне.','Изучает ковёр.','Танцуют у водорослей.','Любит охотиться за мячом.','Слушает дождь.','Просыпается к полуночи.','Любит прятаться.','Моет лапы.','Никуда не спешит.','Запасает еду.','Считает орешки.','Любит темноту.'][ix]+'</p>'
  html+='<div class="ncBuy">'+bt(price?'Открыть · '+price+' монет':pet()===ix?'Сохранить':'Взять в кабинет','save',true)+(price?bt((id.startsWith('pet')?'Питомец':'Предмет')+' · Реклама '+(h.ads[id]||0)+'/'+need,'ad'):'')+'</div></div></div>'
@@ -5345,6 +5354,7 @@ async function choose(k){
  if(k==='prev'||k==='next')return album(ix+(k==='prev'?-1:1),tab)
  if(k.startsWith('id'))return album(+k.slice(2),1)
  if(k.startsWith('tab'))return album(ix,+k.slice(3),true)
+ if(k.startsWith('dye'))draft.tone=+k.slice(3)
  if(k==='reset')draft={name:draft.name}
  if(k==='save'){
  let list=bill(),cost=list.reduce((a,v)=>a+v[1],0)
@@ -5363,7 +5373,7 @@ function objects(){
  let i=pet(),h=cfg()
  items=[]
  function add(k,x,y,w,z,title,draw,soft=false){items.push({k,x,y,w,z,title,draw,soft})}
- function furniture(k,type,x,y,title){let im=SPR.get(type,{v:4},pal);add(k,x,y,im.width,im.height,title,()=>{g.drawImage(im,x-im.width/2,y-im.height);if(ANIM[type]&&(type!=='fireplace'||h.fire))ANIM[type](g,x-im.width/2+1,y-im.height+1,im.width-2,im.height-2,now*.044)})}
+ function furniture(k,type,x,y,title){let im=SPR.get(type,{v:4},pal);add(k,x,y,im.width,im.height,title,()=>{g.drawImage(im,x-im.width/2,y-im.height);detailRoom(type,x,y);if(ANIM[type]&&(type!=='fireplace'||h.fire))ANIM[type](g,x-im.width/2+1,y-im.height+1,im.width-2,im.height-2,now*.044)})}
  furniture('archive','bookshelf',29,54,'Архив')
  if(i===5)add('fish',75,54,46,40,'Покормить рыбок',()=>tankArt(75,54,style(5)))
  else furniture('bonus','shelf',72,54,'Бонусные дела')
@@ -5427,7 +5437,7 @@ function use(o){
  if(k==='egg')return eggList()
  if(k==='desk')return UI.modal('<h2>На столе</h2><div class="ncList"><button class="btn primary" data-act="newcase">Новое дело</button><button class="btn" data-act="bonus">Бонусные дела</button><button class="btn" data-nc="daily">Дело дня</button>'+bt('Назад','back')+'</div>')
  if(k==='sit')seated=true
- if(k==='radio'){SAVE.settings.music=!SAVE.settings.music;SAVE.settings.music?MUSIC.start():MUSIC.stop();UI.toast(SAVE.settings.music?'Радио включено':'В эфире тишина')}
+ if(k==='radio')return radio()
  if(k==='lamp')h.lights=!h.lights
  if(k==='fire')h.fire=!h.fire
  if(k==='plant'&&Date.now()-(h.watered||0)>60000){h.plant=Math.min(4,h.plant+1);h.watered=Date.now()}
@@ -5474,8 +5484,8 @@ function draw(){
  for(let o of items)if(!o.soft)R(o.x-o.w/2,o.y-2,o.w,4,'#10091850')
  let player={y:seated?106:hero.y,draw(){
  let im=CHAR.frame(playerApp(),seated?'down':face,frame)
- if(seated)g.drawImage(im,0,0,18,28,50,75,18,24)
- else{R(hero.x-6,hero.y-1,12,2,'#150f1d70');g.drawImage(im,I(hero.x)-9,I(hero.y)-29)}
+ if(seated){g.drawImage(im,0,0,18,24,50,72,18,23);for(let x of [54,60]){R(x,95,4,3,'#332936');R(x,98,4,2,edge);R(x+1,98,2,1,'#61505a')}}
+ else{R(hero.x-5,hero.y,10,1,'#150f1d70');g.drawImage(im,I(hero.x)-9,I(hero.y)-29)}
  }}
  for(let o of [...items,player].sort((a,b)=>a.y-b.y))o.draw()
  if(h.plant>0)for(let j=0;j<h.plant;j++)R(288+(7*j)%14,92-j*3,3,3,'#d49b77')
@@ -5512,7 +5522,7 @@ function start(){
  if(!document.hidden&&!SDK.paused){
  objects();if(!$('modal').classList.contains('on')&&!ADS.busy)update(dt)
  if(!cv.isConnected)return
- cam=I(clamp(hero.x-vw/2,0,320-vw));g=cv.getContext('2d');g.imageSmoothingEnabled=false;draw();portrait();buttons()
+ cam=I(clamp(hero.x-vw/2,0,320-vw));g=cv.getContext('2d');g.imageSmoothingEnabled=false;draw();portrait();dial();buttons()
  let a=$('homeAct');a.hidden=!(seated||focus);a.textContent=seated?'Встать':focus?.title||''
  }
  requestAnimationFrame(step)
@@ -5527,6 +5537,10 @@ function exit(){STATE.screen='menu';UI.render()}
 document.addEventListener('click',e=>{
  let k=e.target.closest('[data-nc]')?.dataset.nc;if(!k)return;unlockAudio()
  if(k==='home')return open()
+ if(k==='toggle'||k.startsWith('track-')){
+ SAVE.settings.music=k==='toggle'?!SAVE.settings.music:true
+ if(k.startsWith('track-'))MUSIC.setTrack(k.slice(6))
+ SAVE.settings.music?MUSIC.start():MUSIC.stop();saveNow();return radio()}
  if(k==='exit')return exit()
  if(k==='act')return act()
  if(k==='friends')return album()
@@ -5536,6 +5550,73 @@ document.addEventListener('click',e=>{
  if(k==="short"||k==="long")return
  choose(k)
 })
+
+// Пиксельные детали наносятся один раз в момент построения спрайта.
+function material(cv,type,v,pal){
+ let x=cv.getContext('2d'),w=cv.width-2,h=cv.height-2
+ x.save();x.translate(1,1);x.globalCompositeOperation='source-atop'
+ let r=(a,b,c,d,e)=>{x.fillStyle=e;x.fillRect(I(a),I(b),I(c),I(d))}
+ let hi='#efbc7b55',lo='#1a101b66',line='#311e24',trim='#b48154'
+ function panel(a,b,c,d){
+ r(a,b,c,d,lo);r(a+1,b+1,c-2,d-2,'#c392652c');r(a,b+d-1,c,1,hi);r(a+c-1,b,1,d,hi)
+ }
+ if(['desk','dresser','buffet','counter','table','bookshelf','wardrobe','chest','crate','filecab','clock','shelf'].includes(type)){
+ let seed=mulberry32(v+28)
+ for(let i=0;i<Math.floor(w*h/27);i++)r(seed()*(w-5),seed()*h,1+seed()*5,1,i%3?'#ffd3950f':'#17091720')
+ }
+ if(type==='chest'){
+ for(let i of [4,w-7]){r(i,0,3,h,'#303141');r(i,1,1,h-2,'#454759');r(i+1,4,1,1,brass);r(i+1,h-4,1,1,brass)}
+ r(w/2-3,5,6,5,line);r(w/2-2,6,4,2,trim);r(w/2-1,9,3,4,brass);r(w/2,10,1,2,line)
+ }
+ if(type==='wardrobe')for(let j=0;j<2;j++){panel(2+j*w/2,5,w/2-5,18);panel(2+j*w/2,26,w/2-5,13);r(w/2-3+j*5,22,2,4,brass);r(0,2,w,1,lo)}
+ if(type==='desk'){
+ for(let i of [2,w-14])for(let j of [15,21]){panel(i,j,12,5);r(i+4,j+2,4,1,trim)}
+ r(0,13,w,1,hi);r(3,9,9,1,'#9a8f79');r(4,7,8,2,'#ddccaf');r(5,8,5,1,'#947764')
+ r(w-13,11,8,1,trim);r(w-10,5,1,6,brass);r(w-14,3,10,2,'#255048');r(w-13,5,8,1,'#eec47f')
+ }
+ if(type==='sofa'){
+ r(1,1,w-2,1,hi);r(5,10,w-10,1,lo)
+ for(let i=5;i<w-4;i+=6){r(i,5,2,2,lo);r(i+1,6,1,1,hi);r(i,19,1,1,brass)}
+ r(6,5,8,7,'#52333a');r(7,5,7,6,'#975853');r(8,6,5,1,hi);r(10,8,1,1,lo)
+ for(let i of [0,w-5]){r(i,7,5,2,hi);r(i,15,5,1,lo);r(i+2,17,1,2,trim)}
+ r(1,h-5,w-2,1,lo)
+ }
+ if(type==='lamp')for(let i=4;i<14;i+=3)r(i,1,1,7,'#66392038')
+ if(type==='bookshelf'||type==='shelf'){for(let i=2;i<w-2;i+=5)for(let v=5;v<h;v+=12){r(i,v,2,1,'#fff1ac66');r(i,v+3,2,1,lo)}}
+ if(type==='crate'){panel(1,4,w-2,h-6);for(let u=1;u<w-1;u++){r(u,h-3-Math.floor(u*(h-8)/w),1,2,'#856047');if(u===2||u===w-3)r(u,5,1,1,brass)}}
+ if(type==='fireplace'){r(0,3,w,1,lo);r(1,5,w-2,1,hi);for(let i of [3,w-8])for(let j=10;j<h;j+=6){r(i,j,5,1,lo);r(i,j+1,5,1,hi)}}
+ if(type==='bed'){r(2,21,w-4,1,lo);for(let y=25;y<h-4;y+=5)r(2,y,w-4,1,'#ebe2cb18');r(3,13,10,1,'#fff4eb6b');r(2,h-7,w-4,1,hi)}
+ if(type==='person'){
+ r(4,21,10,1,lo);r(6,20,3,1,'#ccaa6855')
+ for(let j=17;j<24;j+=3)r(8,j,1,1,'#f4d29385')
+ r(2,23,2,1,lo);r(14,23,2,1,lo)
+ }
+ x.restore()
+}
+function litter(x,M,cx,cy,t){
+ if(!M.scraps){
+ M.scraps=[];let seed=mulberry32(strHash(M.loc)+48)
+ for(let room of M.rooms){
+ if(room.ext||room.kind==='bedroom')continue
+ let count=['baggage','staffcar','kitchen','storage'].includes(room.kind)?3:1
+ for(let i=0;i<count;i++){let tx=room.x1+Math.floor(seed()*(room.x2-room.x1+1)),ty=room.y1+Math.floor(seed()*(room.y2-room.y1+1))
+ if(!M.blocked[ty*M.w+tx]&&M.g[ty*M.w+tx]===2)M.scraps.push({x:tx*16+8,y:ty*16+8,vx:0,vy:0})}
+ }}
+ const dt=Math.min(2.3,Math.max(0,t-(M.scrapTime??t)));M.scrapTime=t
+ for(let a of M.scraps){
+ let p=ENG.player,d=dist(a,p)
+ if(d<7&&dt>0&&p.f){a.vx=(a.x-p.x)*.35;a.vy=(a.y-p.y)*.35}
+ for(let k of ['x','y']){let q='v'+k;a[k]+=a[q]*dt;if(!ENG.free(a.x,a.y)){a[k]-=a[q]*dt;a[q]*=-.5}a[q]*=.87**dt}
+ let u=I(a.x-cx),v=I(a.y-cy)
+ x.fillStyle='#271e28';x.fillRect(u-2,v,5,2);x.fillStyle='#af997e';x.fillRect(u-2,v-2,4,3);x.fillStyle='#e3d5b3';x.fillRect(u-1,v-3,3,2)
+ }
+}
+function detailRoom(type,x,y){
+ if(type==='desk'){box(x-14,y-31,14,6,'#544239');R(x-12,y-33,10,2,'#42303a');R(x-11,y-32,8,1,brass);R(x-13,y-29,12,1,'#caba9d');R(x-11,y-27,7,1,edge)}
+ if(type==='fireplace'){box(x-11,y-47,23,8,'#8e5a3f');R(x-9,y-45,19,4,'#273448');R(x-7,y-44,2,1,cream);R(x-3,y-43,4,2,'#47626e');R(x+1,y-44,5,3,'#44566d')}
+ if(type==='plant'||type==='palm'){R(x-5,y-10,10,2,'#ca8655');R(x-3,y-7,2,3,'#c68250');for(let j=0;j<5;j++)R(x-6+j*3,y-17-Math.sin(j)*4,2,2,'#6e8d65')}
+ if(type==='wardrobe'){box(x-12,y-50,24,5,brown);R(x-9,y-49,2,3,brass);R(x+7,y-49,2,3,brass)}
+}
 
 function grain(cv,role){
  const z=cv.getContext('2d'),m=z.getImageData(0,0,cv.width,cv.height),a=m.data
@@ -5569,6 +5650,43 @@ function finish(){
 function buttons(){
  const cash=document.querySelector('.ncRoom .pill')
  if(cash)cash.textContent='Кабинет · '+hCoin()
+}
+function dress(i,s,b,h,a){
+ const ink='#221a27'
+ if(i===0){R(-6,-6,3,1,cream);R(4,-6,3,1,cream);R(0,-12,1,2,b);dot(-2,-12,b);dot(2,-12,b)}
+ if(i===1){R(-3,-7,7,3,h);R(-1,-7,3,2,ink);R(0,-5,2,2,'#e98d85')}
+ if(i===2){R(-1,-6,3,1,'#d77974');R(0,-5,1,2,'#fff7db')}
+ if(i===3){R(-2,-6,5,3,'#e87379');dot(-1,-5,b);dot(1,-5,b)}
+ if(i===6){R(-5,-7,3,3,cream);R(3,-7,3,3,cream);R(-2,-6,5,3,cream);R(-1,-6,3,1,ink);dot(0,-5,ink)}
+ if(i===7){R(-3,-6,7,1,b);dot(-4,-7,b);dot(4,-7,b);R(-5,-9,2,1,'#dc9a78');R(4,-9,2,1,'#dc9a78')}
+ if(i===8){R(-4,-11,3,1,cream);R(2,-11,3,1,cream);R(-1,-7,3,1,'#ce8641');dot(0,-6,brass)}
+ if(i===9){for(let k=0;k<5;k++){R(-5+k*2,-14-k%2,1,3,'#614033');dot(-5+k*2,-14-k%2,brass)}}
+ if(i===11){R(-5,-5,11,4,'#315445');for(let k=-4;k<=4;k+=4)R(k,-5,2,2,'#7d9c56')}
+ if(i===12){R(-5,-7,3,3,'#f6c890');R(3,-7,3,3,'#f6c890');R(-2,-6,5,3,cream);dot(0,-6,'#bd7561')}
+ if(i===13){R(4,-5,4,3,'#7f4e32');R(5,-3,2,3,'#bf8651')}
+ if(i===14){R(-2,-6,1,2,'#fff9db');R(2,-6,1,2,'#fff9db');R(0,-7,1,2,'#c4848d');R(-4,-15,1,2,'#c784a7');R(4,-15,1,2,'#c784a7')}
+}
+function swatches(){
+ return '<div class="ncSwatches">'+dyes.map((c,i)=>'<button title="'+tones[i]+'" aria-label="'+tones[i]+'" class="'+((draft.tone||0)===i?'picked':'')+'" data-nc="dye'+i+'"><i style="background:'+(c||colors[ix])+'"></i></button>').join('')+'</div>'
+}
+function cards(){
+ return '<div class="petTiles">'+names.map((n,i)=>'<button data-nc="id'+i+'" class="'+(ix===i?'picked':'')+'"><canvas width="54" height="32" data-animal="'+i+'"></canvas><span>'+n+'</span></button>').join('')+'</div>'
+}
+function paintCards(){
+ for(let cv of document.querySelectorAll('[data-animal]')){
+ let i=+cv.dataset.animal
+ g=cv.getContext('2d');g.clearRect(0,0,54,32);animal(i,style(i),27,27,false,false)
+ }
+}
+function radio(){
+ UI.modal('<small>ВЕЧЕРНИЙ ЭФИР</small><h2>Радио</h2><div class="ncRadio"><canvas id="dial" width="238" height="48"></canvas></div>'+MUSIC_TRACKS.filter(t=>ownsMusic(t.id)).map(t=>'<button data-nc="track-'+t.id+'" class="btn ncEgg">'+(SAVE.settings.music&&MUSIC.currentId===t.id?'◉  ':'○  ')+t.name+'</button>').join('')+'<div class="ncTop">'+bt(SAVE.settings.music?'Выключить':'Включить','toggle')+bt('Назад','back')+'</div>')
+}
+function dial(){
+ let cv=$('dial');if(!cv)return
+ g=cv.getContext('2d');R(0,0,238,48,'#38282b');box(6,6,226,36,'#c49b63')
+ for(let i=0;i<53;i++){R(15+i*4,12,1,i%5===0?11:5,'#493239');if(i%5===0){g.fillStyle=edge;g.font='7px monospace';g.fillText(87+i*.4,10+i*4,33)}}
+ R(22+MUSIC_TRACKS.findIndex(t=>t.id===MUSIC.currentId)*16,8,2,32,'#aa3427')
+ if(!SAVE.settings.music)R(6,6,226,36,'#090d1db0')
 }
 
 const missions=[
@@ -5622,7 +5740,7 @@ function doors(ctx,M,cx,cy){
  ctx.restore()
  }
 }
-return {grain,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y),album,eggList}
+return {grain,material,litter,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y),album,eggList}
 })()
 ;
 (function boot(){
@@ -5649,7 +5767,7 @@ return {grain,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y)
     if(document.hidden){MUSIC.stop();AMB.stop();if(AC)try{AC.suspend()}catch(e){}}
     else{if(AC)try{AC.resume()}catch(e){}if(SAVE.settings.music&&_audioUnlocked)MUSIC.start();if(STATE.screen==='scene')AMB.start(.03)}
   });
-  if(!SAVE.flags.tutorialDone)setTimeout(()=>tutorialOffer(),700);
+  if(!SAVE.flags.tutorialDone)setTimeout(()=>{if(STATE.screen==='menu'&&!$('modal').classList.contains('on'))tutorialOffer()},700);
   else if(SAVE.flags.migrated&&!SAVE.flags.migratedShown){SAVE.flags.migratedShown=true;save();setTimeout(()=>UI.toast('Прогресс из прошлой версии перенесён','green'),900)}
 })();
 </script>

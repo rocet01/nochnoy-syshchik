@@ -5,7 +5,7 @@ function objects(){
  let i=pet(),h=cfg()
  items=[]
  function add(k,x,y,w,z,title,draw,soft=false){items.push({k,x,y,w,z,title,draw,soft})}
- function furniture(k,type,x,y,title){let im=SPR.get(type,{v:4},pal);add(k,x,y,im.width,im.height,title,()=>{g.drawImage(im,x-im.width/2,y-im.height);if(ANIM[type]&&(type!=='fireplace'||h.fire))ANIM[type](g,x-im.width/2+1,y-im.height+1,im.width-2,im.height-2,now*.044)})}
+ function furniture(k,type,x,y,title){let im=SPR.get(type,{v:4},pal);add(k,x,y,im.width,im.height,title,()=>{g.drawImage(im,x-im.width/2,y-im.height);detailRoom(type,x,y);if(ANIM[type]&&(type!=='fireplace'||h.fire))ANIM[type](g,x-im.width/2+1,y-im.height+1,im.width-2,im.height-2,now*.044)})}
  furniture('archive','bookshelf',29,54,'Архив')
  if(i===5)add('fish',75,54,46,40,'Покормить рыбок',()=>tankArt(75,54,style(5)))
  else furniture('bonus','shelf',72,54,'Бонусные дела')
@@ -69,7 +69,7 @@ function use(o){
  if(k==='egg')return eggList()
  if(k==='desk')return UI.modal('<h2>На столе</h2><div class="ncList"><button class="btn primary" data-act="newcase">Новое дело</button><button class="btn" data-act="bonus">Бонусные дела</button><button class="btn" data-nc="daily">Дело дня</button>'+bt('Назад','back')+'</div>')
  if(k==='sit')seated=true
- if(k==='radio'){SAVE.settings.music=!SAVE.settings.music;SAVE.settings.music?MUSIC.start():MUSIC.stop();UI.toast(SAVE.settings.music?'Радио включено':'В эфире тишина')}
+ if(k==='radio')return radio()
  if(k==='lamp')h.lights=!h.lights
  if(k==='fire')h.fire=!h.fire
  if(k==='plant'&&Date.now()-(h.watered||0)>60000){h.plant=Math.min(4,h.plant+1);h.watered=Date.now()}
@@ -116,8 +116,8 @@ function draw(){
  for(let o of items)if(!o.soft)R(o.x-o.w/2,o.y-2,o.w,4,'#10091850')
  let player={y:seated?106:hero.y,draw(){
  let im=CHAR.frame(playerApp(),seated?'down':face,frame)
- if(seated)g.drawImage(im,0,0,18,28,50,75,18,24)
- else{R(hero.x-6,hero.y-1,12,2,'#150f1d70');g.drawImage(im,I(hero.x)-9,I(hero.y)-29)}
+ if(seated){g.drawImage(im,0,0,18,24,50,72,18,23);for(let x of [54,60]){R(x,95,4,3,'#332936');R(x,98,4,2,edge);R(x+1,98,2,1,'#61505a')}}
+ else{R(hero.x-5,hero.y,10,1,'#150f1d70');g.drawImage(im,I(hero.x)-9,I(hero.y)-29)}
  }}
  for(let o of [...items,player].sort((a,b)=>a.y-b.y))o.draw()
  if(h.plant>0)for(let j=0;j<h.plant;j++)R(288+(7*j)%14,92-j*3,3,3,'#d49b77')
@@ -154,7 +154,7 @@ function start(){
  if(!document.hidden&&!SDK.paused){
  objects();if(!$('modal').classList.contains('on')&&!ADS.busy)update(dt)
  if(!cv.isConnected)return
- cam=I(clamp(hero.x-vw/2,0,320-vw));g=cv.getContext('2d');g.imageSmoothingEnabled=false;draw();portrait();buttons()
+ cam=I(clamp(hero.x-vw/2,0,320-vw));g=cv.getContext('2d');g.imageSmoothingEnabled=false;draw();portrait();dial();buttons()
  let a=$('homeAct');a.hidden=!(seated||focus);a.textContent=seated?'Встать':focus?.title||''
  }
  requestAnimationFrame(step)
@@ -169,6 +169,10 @@ function exit(){STATE.screen='menu';UI.render()}
 document.addEventListener('click',e=>{
  let k=e.target.closest('[data-nc]')?.dataset.nc;if(!k)return;unlockAudio()
  if(k==='home')return open()
+ if(k==='toggle'||k.startsWith('track-')){
+ SAVE.settings.music=k==='toggle'?!SAVE.settings.music:true
+ if(k.startsWith('track-'))MUSIC.setTrack(k.slice(6))
+ SAVE.settings.music?MUSIC.start():MUSIC.stop();saveNow();return radio()}
  if(k==='exit')return exit()
  if(k==='act')return act()
  if(k==='friends')return album()
