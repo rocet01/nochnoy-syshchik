@@ -38,7 +38,6 @@ s=s[:a]+"""function paintThumbs(){
  document.querySelectorAll('canvas[data-thumb]').forEach(c=>ob.observe(c))
 }
 """+s[b:]
-patch('const qs=this.questions', 'const qs=this.questions')
 patch("if(!t)return;unlockAudio();const a=t.dataset.act;", "if(!t)return;unlockAudio();const a=t.dataset.act;if(a==='ask'&&UI._tw)UI._twDone();")
 exec(read("more.py"))
 out=Path('../live/restored');out.mkdir(exist_ok=True)

@@ -10,7 +10,7 @@ function eggList(){
 }
 function attach(c){
  if(!c.story)return
- let j=STORIES.indexOf(c.story),list=c.map.objs.filter(o=>o.name&&!o.flat&&!o.item),taken=new Set(),objs=[]
+ let j=STORIES.indexOf(c.story),list=c.map.objs.filter(o=>o.name&&!o.flat&&!o.item&&!o.target),taken=new Set(),objs=[]
  for(let kind of ['staffcar','compart','dcar']){
  let o=list.find(a=>!taken.has(a.room)&&c.map.rooms[a.room].kind===kind)||list.find(a=>!taken.has(a.room));if(!o)return
  taken.add(o.room);objs.push(o)}
@@ -22,10 +22,14 @@ function side(o){
  let m=missions[s.j],k=o.side;s.found[k]=true;o.insp=true
  let ready=s.found[0]&&s.found[1],signal=m[5].replaceAll(' ','')
  let desc=s.objs.map((a,n)=>'<p class="ncStep">'+(s.found[n]?'◆ ':'◇ ')+c.map.rooms[a.room].n+' · '+a.name+'</p>').join('')
- UI.modal('<small>'+c.story.name+'　 /　 +300 ОЧКОВ</small><h2>'+m[0]+'</h2><p>'+m[1]+'</p>'+desc+(s.done?'<h3>Задание выполнено</h3>':k===2&&ready?'<p>Повторите комбинацию　 <b>'+m[5]+'</b></p><div class="ncSignal">'+(s.signal.padEnd(3,'▫').split('').join('　'))+'</div><div class="ncTop">'+bt('●  Короткий','short')+bt('━  Длинный','long')+'</div>':ready?'<p>Осталось найти предмет «'+m[4]+'».</p>':'<p>Сначала отыщите оба фрагмента.</p>')+bt('Вернуться','back'))
+ UI.modal('<small>'+c.story.name+'　 /　 +300 ОЧКОВ</small><h2>'+m[0]+'</h2><p>'+m[1]+'</p>'+desc+(s.j?chooseSignal(s):s.done?'<h3>Задание выполнено</h3>':k===2&&ready?'<p>Повторите комбинацию　 <b>'+m[5]+'</b></p><div class="ncSignal">'+(s.signal.padEnd(3,'▫').split('').join('　'))+'</div><div class="ncTop">'+bt('●  Короткий','short')+bt('━  Длинный','long')+'</div>':ready?'<p>Осталось найти предмет «'+m[4]+'».</p>':'<p>Сначала отыщите оба фрагмента.</p>')+bt('Вернуться','back'))
+ if(s.j){
+ document.querySelectorAll('[data-nc^="answer"]').forEach((el,i)=>el.onclick=()=>{
+ if([0,1,1,0,1][s.j]===i){complete(s);side(o)}else UI.toast('Проверьте обе записи','red')
+ });return true}
  for(let key of ['short','long']){let el=document.querySelector('[data-nc="'+key+'"]');if(el)el.onclick=()=>{
  SFX.click();s.signal+=key==='short'?'·':'−'
- if(signal===s.signal){s.done=true;addScore(300,m[0],true);SFX.good()}
+ if(signal===s.signal){complete(s)}
  else if(!signal.startsWith(s.signal)){s.signal='';UI.toast('Ещё раз с начала')}
  side(o)}}
  return true
@@ -49,5 +53,10 @@ function doors(ctx,M,cx,cy){
  ctx.restore()
  }
 }
-return {grain,material,litter,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y),album,eggList}
+function objective(c){
+ if(!c.side)return ''
+ let m=missions[c.side.j]
+ return '<h3>'+m[0]+' · +300</h3><p>'+m[1]+'</p>'+c.side.objs.map(o=>'<div>◇ '+c.map.rooms[o.room].n+' · '+o.name+'</div>').join('')
+}
+return {objective,grain,material,litter,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y),album,eggList}
 })()

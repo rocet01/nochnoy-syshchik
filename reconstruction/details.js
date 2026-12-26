@@ -68,3 +68,35 @@ function dial(){
  R(22+MUSIC_TRACKS.findIndex(t=>t.id===MUSIC.currentId)*16,8,2,32,'#aa3427')
  if(!SAVE.settings.music)R(6,6,226,36,'#090d1db0')
 }
+function souvenir(){
+ let h=cfg()
+ for(let j=0;j<5;j++){
+ let x=223+j*7,y=139
+ if(h.stamps['egg:'+STORIES[j].id]){box(x-3,y,7,6,'#895e36');R(x-1,y+1,3,3,cream)}
+ }
+}
+function animateCare(){
+ if(pet()<0||pet()===5)return
+ let x=I(buddy.x),y=I(buddy.y)
+ if(until>now&&(mode==='water'||mode==='feed')&&Math.abs(buddy.x-(mode==='water'?105:89))<9&&y>148){
+  if(now%1800<850)drawHeart(x+7,y-18)
+ }
+ if(until>now&&mode==='play'&&dist(ball,buddy)<8){
+   if(Math.abs(ball.vx)+Math.abs(ball.vy)<18){ball.vx=ball.x<150?70:-70;ball.vy=-28;patrol=now+450}
+ }
+ if(mode==='bath'&&now<until&&buddy.x<32&&Math.abs(buddy.y-126)<7){
+ R(14,126,21,4,'#8c9e9e');R(13,124,24,2,'#d0c9b1')
+ }
+}
+function chooseSignal(s){
+ const m=missions[s.j],options=[
+ [],['Фигурный край','Круглый край','Ровный край'],['У камина','У окна','У двери'],['Западный причал','Северный мол','Сухой док'],['4 — 7','7 — 4','7 — 7']][s.j]
+ const note=[[],['На сургуче отпечаталась дуга.','Вторая дуга замыкает круг.'],['Карточка хозяина лежала у очага.','На ней нет сажи, зато осталась капля дождя с открытой створки.'],['В журнале отмечена разгрузка у причала.','Северный мол закрыт, а в доке нет воды.'],['На первой насечке выбито «7».','Следующая насечка похожа на цифру 4.']][s.j]
+ if(!s.j)return ''
+ if(s.done)return '<h3>Задание выполнено</h3>'
+ return '<div class="ncNotes">'+note.map((txt,j)=>s.found[j]?'<p>'+txt+'</p>':'').join('')+'</div>'+(s.found.every(Boolean)?'<b>'+['','Какой формы печать?','Где сидел хозяин?','Куда отправить записку?','Какой код у сейфа?'][s.j]+'</b><div class="ncBuy">'+options.map((n,k)=>bt(n,'answer'+k)).join('')+'</div>':'<p>Отыщите предметы по списку.</p>')
+}
+function complete(s){
+ if(s.done)return
+ s.done=true;addScore(300,missions[s.j][0],true);SFX.good();UI.toast('+300 · '+missions[s.j][0],'gold')
+}

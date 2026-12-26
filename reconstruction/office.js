@@ -32,7 +32,7 @@ function objects(){
  })
  add('album',37,161,34,22,'Мои питомцы',()=>{
  box(20,148,34,13,brown);R(21,149,32,2,brass);R(35,154,4,2,cream)
- box(27,139,20,10,'#5e4242');R(29,141,16,6,'#ceb082');R(36,144,3,2,brown);dot(35,143,brown);dot(37,142,brown);dot(39,143,brown)
+ box(27,139,20,10,'#5e4242');R(29,141,16,6,'#ceb082');if(i>=0){R(36,144,3,2,brown);dot(35,143,brown);dot(37,142,brown);dot(39,143,brown)}else{R(33,143,8,1,brown);R(34,145,6,1,brown)}
  })
  if(i>=0&&i!==5){
  for(let j=0;j<2;j++)add(j?'water':'feed',89+j*16,158,10,6,j?'Налить воды':food[i]+' · в миску',()=>{
@@ -132,7 +132,7 @@ function draw(){
  if(h.lights)fx(22,73,52,'#ffbd623d');else R(0,0,320,192,'#070e2c46')
  if(h.fire)fx(249,44,56,'#fb862839')
  fx(248,94,45,'#f9b66535')
- finish()
+ souvenir();animateCare();finish()
  focus=items.filter(o=>dist(hero,o)<(o.soft?15:Math.max(22,o.w*.64))).sort((a,b)=>dist(a,hero)-dist(b,hero))[0]
  if(focus&&!seated){let y=focus.y-focus.z-6+Math.sin(now/280);R(focus.x-2,y,5,2,cream);dot(focus.x,y+2,cream)}
  g.restore()
