@@ -1,4 +1,6 @@
 const pal={...PAL.study,wood:'#654438',fab:'#743e44',acc:brass},hero={x:156,y:137},buddy={x:128,y:125},ball={x:104,y:134,vx:0,vy:0}
+let sitAt=-1000,standingAt=-1000
+function stand(){if(seated){standingAt=now;seated=false;face='down'}}
 let face='down',frame=0,walking=false,seated=false,focus,route=[],pending,anim=null,nap=false,mode='',until=0,patrol=0,session=0,items=[],cam=0,vw=320,far=0
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),fx=(x,y,r,color)=>{let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'#feaf5200');R(x-r,y-r,r*2,r*2,a)}
 function objects(){
@@ -7,7 +9,7 @@ function objects(){
  function add(k,x,y,w,z,title,draw,soft=false,data={}){items.push({k,x,y,w,z,title,draw,soft,...data})}
  function furniture(k,type,x,y,title){
  let [w,z]=({desk:[60,38],lamp:[16,35],sofa:[49,28],bookshelf:[40,47],shelf:[44,47],wardrobe:[34,47],clock:[19,44],fireplace:[50,47]})[type]||[18,31]
- add(k,x,y,w,z,title,()=>modelArt(type,x,y))}
+ add(k,x,y,w,z,title,()=>furnitureArt(type,x,y))}
  furniture('archive','bookshelf',29,54,'Архив')
  add('window',155,50,106,46,h.windowOpen?'Закрыть окно':'Открыть окно',()=>{},true)
  if(residents().includes(5)){
@@ -47,8 +49,12 @@ function plot(a,x,y){
  let path=[];for(let z=best;z!==start;z=seen.get(z))path.push({x:z%80*4,y:Math.floor(z/80)*4});return a===hero?shorten(path,a):path
 }
 function tap(x,y){
- seated=false
+ stand()
  let o=items.filter(o=>Math.abs(x-o.x)<o.w/2+3&&y>=o.y-o.z-3&&y<=o.y+4).sort((a,b)=>b.y-a.y)[0]
+ if(o?.k==='pet'){
+ const a=friend(o.i)
+ if(!a.meal&&!a.bath){a.path=[];a.next=now+4700;a.left=hero.x<a.x}
+ }
  pending=o
  if(o?.k==='window')route=plot(hero,clamp(x,110,199),60)
  else if(o?.k==='door')route=plot(hero,160,172)
@@ -60,7 +66,7 @@ function tap(x,y){
  else route=plot(hero,o?o.x:x,o?o.y+7:y)
 }
 function use(o){
- if(seated){seated=false;return}
+ if(seated){stand();return}
  if(!o||ADS.busy)return
  if(o.k==='bath'){
  if(active().some(i=>friend(i).bath))return UI.toast('Ванночка занята')
@@ -75,13 +81,13 @@ function use(o){
  let h=cfg(),k=o.k;face=dir8(o.x-hero.x,o.y-hero.y)||face;anim={x:o.x,y:o.y,k,start:now};SFX.click()
  if(['archive','shop','bonus','board','bonus2'].includes(k)){STATE.screen=k==='bonus2'?'bonus':k;UI.render();return}
  if(k==='album')return album()
- if(k==='window'){h.windowOpen=!h.windowOpen;noiseHit(.33,.05,1100,'lowpass',0)}
+ if(k==='window'){face='up';h.windowOpen=!h.windowOpen;noiseHit(.33,.05,1100,'lowpass',0)}
  if(k==='door')return STATE.case&&!STATE.solved?resumeCase():caseFiles()
  if(k==='egg')return eggList()
  if(k==='desk')return caseFiles()
  if(k==='sit'){
  if(Math.hypot(hero.x-60,hero.y-112)>5){pending=o;route=plot(hero,60,112);return}
- seated=true
+ sitAt=now;seated=true
  }
  if(k==='radio')return radio()
  if(k==='lamp')h.lights=!h.lights
@@ -93,9 +99,12 @@ function use(o){
 function update(dt){
  const keys=ENG.keys,j=ENG.joy
  let dx=j?j.x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=j?j.y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),speed=(ENG.sprint||keys.shift?120:82)*dt
- if(dx||dy){route=[];pending=null;seated=false}
+ if(dx||dy){route=[];pending=null;stand()}
  else if(route.length){let p=route.at(-1);dx=p.x-hero.x;dy=p.y-hero.y;let n=Math.hypot(dx,dy);if(n<=speed){speed=n;route.pop()}}
- else if(pending){let o=pending;pending=null;walking=false;frame=0;if(o.k==='desk'||o.k==='window'||dist(hero,o)<33)use(o);return}
+ else if(pending){const target=pending;pending=null;walking=false;frame=0
+ const o=items.find(v=>v.k===target.k&&v.i===target.i&&v.a===target.a)
+ if(!o)return
+ if(o.k==='desk'||o.k==='window'||dist(hero,o)<33)use(o);return}
  walking=!!(dx||dy)
  if(walking){let sx=hero.x,sy=hero.y,n=Math.hypot(dx,dy);dx*=speed/n;dy*=speed/n;face=dir8(dx,dy)||face;if(free(hero.x+dx,hero.y+dy)){hero.x+=dx;hero.y+=dy}else{if(free(hero.x+dx,hero.y))hero.x+=dx;if(free(hero.x,hero.y+dy))hero.y+=dy;}dx=hero.x-sx;dy=hero.y-sy;let moved=Math.hypot(dx,dy);walking=moved>0;hero.gait=((hero.gait||0)+moved)%40;frame=1+Math.floor(hero.gait/5)}else{frame=0;hero.gait=0}
  simulation(dt,dt?dx/dt:0,dt?dy/dt:0)
@@ -109,7 +118,11 @@ function draw(){
  }
  let player={y:seated?106:hero.y,draw(){
  let im=figure(playerApp(),seated?"down":face,seated?9:walking?frame:anim&&now-anim.start<930?9+Math.ceil(3*Math.sin(Math.PI*(now-anim.start)/930)):now%4100<115?13:0,true)
- if(seated){g.drawImage(im,50,72)}
+ if(seated){
+ const p=clamp((now-sitAt)/320,0,1)
+ g.drawImage(im,50,I(83-11*p-2*Math.sin(Math.PI*p)))
+ }
+ else if(now-standingAt<240){let t=(now-standingAt)/240;g.drawImage(im,I(hero.x)-9,I(hero.y-29-(1-t)*11))}
  else{penumbra(hero.x,hero.y,7,2,'#1009169e');g.drawImage(im,I(hero.x)-9,I(hero.y)-29)}
  }}
  for(let o of [...items,player].sort((a,b)=>a.y-b.y))o.draw()

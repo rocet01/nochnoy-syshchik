@@ -7,7 +7,7 @@ def patch(a,b):
  assert a in s,a
  s=s.replace(a,b,1)
 patch('</head>','<style>'+read('style.css')+'</style></head>')
-patch('(function boot(){','\n'.join(read(f+'.js') for f in ['pets','art','cast','study','noir','animals','interiors','figures','living','bundles','office','materials','details','cases'])+';\n(function boot(){')
+patch('(function boot(){','\n'.join(read(f+'.js') for f in ['pets','movement','study','noir','animals','interiors','figures','detective','living','bundles','office','materials','details','telegraph','cases'])+';\n(function boot(){')
 patch('const v={menu:',"const v={home:'vHome',menu:")
 patch("if(STATE.screen==='scene')this.mountScene();","if(STATE.screen==='scene')this.mountScene();if(STATE.screen==='home')NC.start();")
 patch('  vMenu(){','  vHome(){return NC.home()},\n  vMenu(){')
@@ -40,9 +40,6 @@ s=s[:a]+"""function paintThumbs(){
 """+s[b:]
 patch("if(!t)return;unlockAudio();const a=t.dataset.act;", "if(!t)return;unlockAudio();const a=t.dataset.act;if(a==='ask'&&UI._tw)UI._twDone();")
 exec(read("more.py"))
-exec(read('pack.py'))
-import json,base64
-patch('__OFFICE_ASSETS__',json.dumps({f.stem:base64.b64encode(f.read_bytes()).decode() for f in sorted(Path('art').glob('*.png')) if f.stem!='cast'}))
 out=Path('../live/restored');out.mkdir(exist_ok=True,parents=True)
 def emit(k,body):
  p=out/k;p.mkdir(exist_ok=True);(p/'index.html').write_text(body)

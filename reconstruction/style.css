@@ -75,3 +75,14 @@
 }
 .friends .ncGrid .ncTop span+div .btn.sm{min-width:33px;padding:5px}
 @media(max-width:540px){.mbox.friends>.ncTop{justify-content:space-between}.mbox.friends>.ncTop>div:first-child small{font-size:10px;letter-spacing:0}.mbox.friends>.ncTop>div:first-child h2{font-size:18px}.mbox.friends .ncTop>div:first-child{min-width:0}.mbox.friends>.ncTop .btn{font-size:12px;padding:6px}.mbox.friends .ncGrid .ncTop>span{font-size:13px}}
+.morse{padding:10px 12px;margin:10px 0;background:#19171d;border:2px solid #513936;text-align:center}
+.morse .tape{display:flex;justify-content:space-between;align-items:center;padding:8px;background:#d6bd91;color:#372523;font: bold 15px monospace}
+.morse strong{letter-spacing:3px}
+#wireKey{touch-action:none;cursor:pointer;position:relative;width:min(220px,100%);height:74px;border:0;margin:6px auto;display:block;background:linear-gradient(transparent 65%,#a76e45 65% 69%,#634031 69% 86%,#332020 86% 93%,transparent 93%)}
+#wireKey:before,#wireKey:after{content:'';position:absolute;bottom:25px;left:20%;width:21px;height:24px;background:#986339;border:3px solid #382922;box-shadow:inset 4px 3px #cf9855}
+#wireKey:after{left:73%;height:7px}
+#wireKey i{position:absolute;z-index:1;left:18%;top:24px;width:62%;height:8px;background:#b98c51;box-shadow:inset 0 2px #f1ce86,0 3px #372221;transform-origin:12% 50%;transform:rotate(-6deg)}
+#wireKey i:after{content:'';position:absolute;right:-12px;top:-12px;width:37px;height:16px;background:#26202b;border-radius:4px;box-shadow:inset 0 3px #615058,0 3px #100f17}
+#wireKey.down i{transform:rotate(3deg)}
+#wireKey b{position:absolute;top:17px;left:5%;width:10px;height:10px;border-radius:50%;background:#613d2c}
+#wireKey.lit b{background:#ffde83;box-shadow:0 0 13px #ffae46}

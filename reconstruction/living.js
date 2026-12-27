@@ -96,6 +96,7 @@ function care(o){
  for(let i of ids){
  let a=friend(i)
  if(a.meal||a.bath)continue
+ a.resting=false
  if(['feed','water','fish'].includes(k)){
  a.path=[];a.task='';a.end=0;a.nap=false
  a.meal={kind:k,phase:i===5?'eat':'walk',until:now+1600,deadline:now+35000}
@@ -116,13 +117,24 @@ function simulation(dt,dx,dy){
  if(a.meal)approachBowl(i,j,a)
  if(!a.bath&&!a.meal&&now>a.next){
  let target=now<a.end?({play:[a.toy?.x+j*7,a.toy?.y],pet:[a.x,a.y]})[a.task]:null
- a.nap=!target&&(now+i*3307)%25500>21000
- let dest=target||(a.nap?[48+j*21,117]:[90+Math.random()*135,73+Math.random()*68])
- a.path=plot(a,...dest);a.next=now+(target?600:i===4?7300:3400)
+ const sleepy=!target&&(now+i*3307)%32000>24700
+ a.nap=false
+ const bed=i===0&&cfg().fire?[246,63]:[48+j*21,117]
+ let dest=target||(sleepy?bed:[90+Math.random()*135,73+Math.random()*68])
+ a.resting=sleepy
+ a.path=plot(a,...dest);a.next=now+(target?600:sleepy?12500:i===4?7300:3400)
+ }
+ if(a.resting&&!a.path.length&&!a.meal&&!a.bath){
+ a.resting=false;a.nap=true;a.next=now+4900
  }
  let p=a.path.at(-1)
  if(p){let v=Math.min(1,(i===4?12:a.task==='play'&&a.end>now?73:39)*dt/Math.max(.01,dist(p,a)));if(Math.abs(p.x-a.x)>.1)a.left=p.x<a.x;a.x+=(p.x-a.x)*v;a.y+=(p.y-a.y)*v;if(v===1)a.path.pop()}
- if(a.task==='play'&&a.end>now&&dist(a,a.toy)<8&&a.toy.bump<now){a.toy.bump=now+750;a.toy.vx=a.x<156?66:-66;a.toy.vy=(a.y<100?1:-1)*36;a.next=now+300;a.heart=now+600}
+ if(a.task==='play'&&a.end>now&&dist(a,a.toy)<8&&a.toy.bump<now){a.toy.bump=now+750;let mate=friend(active()[1-j]??i)
+ if(mate!==a&&mate.task==='play'&&mate.toy===a.toy&&mate.end>now&&dist(a,mate)>14){
+ const speed=92/dist(a,mate);a.toy.vx=(mate.x-a.x)*speed;a.toy.vy=(mate.y-a.y)*speed
+ mate.left=a.x<mate.x
+ }else{a.toy.vx=a.x<156?66:-66;a.toy.vy=(a.y<100?1:-1)*36}
+ a.next=now+300;a.heart=now+600}
  }
 }
 
@@ -180,7 +192,7 @@ function startBath(i){
  if(!active().includes(i)||active().some(id=>friend(id).bath))return
  const a=friend(i)
  if(a.meal)return UI.toast('Пусть закончит у миски')
- a.task='';a.end=0;a.nap=false;a.heart=0
+ a.task='';a.end=0;a.nap=false;a.resting=false;a.heart=0
  a.path=plot(a,44,128)
  a.bath={phase:'walk',elapsed:0}
 }

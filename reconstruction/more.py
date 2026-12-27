@@ -37,7 +37,6 @@ font=base64.b64encode(Path('pixel.ttf').read_bytes()).decode()
 s=re.sub(r'<link [^>]*fonts\.g[^>]+>', '',s)
 patch('<style>', '<!--\n'+read('OFL.txt')+'\n-->\n<style>\n@font-face{font-family:"Press Start 2P";font-style:normal;font-weight:400;src:url(data:font/ttf;base64,'+font+') format("truetype");font-display:swap}')
 patch('<h4>Сверка</h4>','${NC.objective(c)}<h4>Сверка</h4>')
-patch("'<div>◇ '+c.map.rooms[o.room].n", "'<div>'+(c.side.found[o.side]?'◆ ':'◇ ')+c.map.rooms[o.room].n")
 patch("if(ENG.touch)b.textContent=t.t==='npc'?(t.n.p.met?'Говорить':'Познакомиться'):(t.o.insp?'Ещё раз':'Осмотреть');","if(ENG.touch)b.textContent=t.t==='npc'?(t.n.p.met?'Говорить · '+t.n.p.first:'Познакомиться'):(t.o.insp?'Ещё раз: ':'Осмотреть: ')+t.o.name;")
 # Не направляем данные запуска в сервис прежней версии приложения.
 s=re.sub(r"const MISSION_API_URL=.*?;", "const MISSION_API_URL=window.MISSION_API_URL||'';",s)

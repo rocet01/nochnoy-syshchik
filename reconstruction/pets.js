@@ -12,7 +12,18 @@ cream='#ffe5ac',edge='#161521',brown='#694139',brass='#ce9961';
 let g,now=0,ix=0,tab=0,draft={},heart=0,locked=false;
 const I=Math.round,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(I(x),I(y),I(w),I(h))},box=(x,y,w,h,c)=>{R(x,y,w,h,edge);R(x+1,y+1,w-2,h-2,c)},dot=(x,y,c)=>R(x,y,1,1,c);
 function animal(i,s,x,y,flip=false,nap=false,walking=false){
- if(i>=0)return castPet(i,s,x,y,flip,nap,walking)
+ if(i<0)return;if(i===0)return tabby(s,x,y,flip,nap,walking);g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1);
+ const a=dyes[s.tone]||colors[i],b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick)),blink=nap||now%3600<115;
+ function eye(x,y){R(x,y,2,blink?1:2,edge);if(!blink)dot(x,y,'#b6986b')}
+ if(i===5){
+ let col=[a,'#5eb6bf','#d36a5c'][s.school||0];for(let j=0;j<3;j++){
+ g.save();g.translate(I(Math.sin(tick*.23+j*3)*9),-5-j*6);g.scale(Math.cos(tick*.23+j*3)>0?1:-1,1);
+ let fin=sh(col,-.28)
+ R(-5,-1,3,3,fin);dot(-5,-2,col);dot(-5,2,col)
+ R(-3,-1,8,3,fin);R(-2,-2,5,4,col);R(0,-3,2,1,fin)
+ R(-2,0,6,1,sh(col,.32));R(-1,1,3,1,'#c9b599');dot(3,-1,ink);dot(4,0,col);g.restore()}
+ }else creature(i,s,walking,nap)
+ g.restore()
 }
 function tankArt(x,y,s){
  let c=['#724534','#365565','#ae723a'][s.tank||0];box(x-23,y-14,46,14,c);R(x-22,y-13,44,2,brass);R(x-1,y-11,1,10,edge);R(x-4,y-7,2,1,cream);R(x+2,y-7,2,1,cream)
