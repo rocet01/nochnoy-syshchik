@@ -14,11 +14,7 @@ function objects(){
  add('window',155,50,106,46,h.windowOpen?'Закрыть окно':'Открыть окно',()=>{},true)
  if(residents().includes(5)){
  add('fish',75,54,46,40,mealStatus(5,'fish')||'Покормить рыбок',()=>tankArt(75,54,style(5)),false,{i:5})
- add('bonus',75,55,43,11,'Бонусные дела',()=>{
- panel(59,43,32,9,ink,'#805442','#492f2d')
- for(let x of [63,84])R(x,47,3,1,brass)
- R(70,45,10,5,brass);R(71,46,8,3,'#e1cba1');R(72,47,6,1,ink)
- },true)
+ add('bonus',75,55,43,11,'Бонусные дела',()=>{},true)
  }
  else furniture('bonus','shelf',72,54,'Бонусные дела')
  furniture('board','clock',222,54,'Рекорды')
