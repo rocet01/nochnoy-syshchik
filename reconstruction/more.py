@@ -91,3 +91,11 @@ patch('  /* 9. головной убор */',"""  if(a.detective){
     P(14,36,3,6,cL);P(31,36,3,6,cL)
   }
   /* 9. головной убор */""")
+patch("n.at+=dt;if(n.at>10){n.at=0;n.f=(n.f+1)%4}", "n.at+=n.sp*dt;if(n.at>=4){n.at%=4;n.f=1+n.f%8}")
+patch("n.dir=Math.abs(ex)>Math.abs(ey)?(ex<0?'left':'right'):(ey<0?'up':'down');","n.dir=dir8(ex,ey)||n.dir;")
+a=s.index("  window(w,h,p,v){",s.index("const DF={"))
+b=s.index('  sconce(w,h)',a)
+s=s[:a]+"  window(w,h,p,v){NC.pane(w,p,v,false)},\n"+s[b:]
+a=s.index("  trainwin(w,h,p){",s.index("const DF={"))
+b=s.index('\n};',a)
+s=s[:a]+"  trainwin(w,h,p,v){NC.pane(w,p,v,true)}"+s[b:]

@@ -19,20 +19,8 @@ function objects(){
  furniture('desk','desk',160,116,'Выбрать дело')
  furniture('plant',h.plant>=3?'palm':'plant',295,114,'Полить растение')
  add('radio',291,157,28,29,'Радио',wireless)
- add('egg',236,164,40,20,'Дела-пасхалки',()=>{
- box(216,144,40,20,brown);R(217,147,38,2,brass);for(let j=0;j<6;j++){box(219+6*j,151,5,10,['#5d3643','#3c5759','#8c6546'][j%3]);dot(221+6*j,153,cream)}
- box(225,137,14,8,'#c6a370');R(228,139,7,1,brown);R(228,141,5,1,brown)
- })
- add('door',160,181,40,18,'Выбрать дело',()=>{
- let u=I(clamp(1-Math.hypot(hero.x-160,hero.y-170)/31,0,1)*14)
- g.save();g.translate(9,0)
- R(130,166,42,20,ink);R(132,168,38,16,'#211924')
- for(let i=0;i<6;i++)R(133+i*6,169,5,13,'#392e35')
- R(129,165,44,3,'#825443');R(130,164,42,1,'#c28a54')
- for(let j of [-1,1]){g.save();g.translate(151+j*19,168);g.scale(-j,1);let w=19-u
- panel(0,0,w,16,ink,'#825643','#4d302c');if(w>8){panel(2,2,w-5,10,'#36212b','#835539','#55302a');R(w-4,8,2,2,gold)}g.restore()}
- g.restore()
- })
+ add('egg',236,164,40,34,'Дела-пасхалки',testimonyShelf)
+ add('door',160,181,42,16,'Выбрать дело',stairwell)
  add('clean',263,160,12,15,'Прибраться',()=>{panel(257,147,12,13,ink,'#8c7861','#554241');for(let k=0;k<3;k++)R(259+k*3,149,1,9,'#302635');R(256,146,14,2,'#97826b');if(!dirty())toy('paper',264,148)},true)
  add('album',37,161,34,22,'Мои питомцы',()=>{
  cabinet(20,162,34)
@@ -125,7 +113,7 @@ function draw(){
  souvenir();midnight(h);finish()
  const metric=o=>o.k==='desk'?Math.hypot(Math.max(0,Math.abs(hero.x-160)-30),Math.max(0,Math.abs(hero.y-102)-14)):dist(hero,o)
  focus=items.filter(o=>metric(o)<(o.k==='desk'?15:o.soft?13:Math.max(22,o.w*.64))).sort((a,b)=>metric(a)-metric(b))[0]
- if(focus&&!seated){let y=focus.y-focus.z-6+Math.sin(now/280);R(focus.x-2,y,5,2,cream);dot(focus.x,y+2,cream)}
+ if(focus&&focus.k!=='door'&&!seated){let y=focus.y-focus.z-6+Math.sin(now/280);if(Math.abs(hero.x-focus.x)>10||y<hero.y-30||y>hero.y+3){R(focus.x-2,y,5,2,cream);dot(focus.x,y+2,cream)}}
  g.restore()
 }
 function start(){
@@ -146,7 +134,7 @@ function start(){
  objects();if(!$('modal').classList.contains('on')&&!ADS.busy)update(dt)
  if(!cv.isConnected)return
  cam=I(clamp(hero.x-vw/2,0,320-vw));g=cv.getContext('2d');g.imageSmoothingEnabled=false;draw();portrait();dial();buttons()
- let a=$('homeAct');a.hidden=!(seated||focus);a.textContent=seated?'Встать':focus?.title||''
+ let a=$('homeAct');a.classList.toggle('lowHero',!seated&&hero.y>123);a.hidden=!(seated||focus);a.textContent=seated?'Встать':focus?.title||''
  }
  requestAnimationFrame(step)
  }step(last)

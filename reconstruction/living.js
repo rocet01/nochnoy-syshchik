@@ -77,7 +77,7 @@ function placePets(add){
  const washing=a.bath&&a.bath.phase!=='walk'
  if(washing){hover=0;g.save();if(a.bath.phase==='wash'||(x<34&&y>122)){g.beginPath();g.rect(10,82,34,41);g.clip()}}
  if(a.meal?.phase==='eat')y+=1+I(Math.sin(now*.017))
- penumbra(x,y,7,2,'#050712aa');if(i===0)tabby(style(i),x,y,a.left,a.nap,step);else animal(i,style(i),x,y+hover+(step&&i!==4?I(Math.sin(now*.018)):0),a.left,a.nap)
+ penumbra(x,y,7,2,'#050712aa');if(i===0)tabby(style(i),x,y,a.left,a.nap,step);else animal(i,style(i),x,y+hover+(step&&i!==4?I(Math.sin(now*.018)):0),a.left,a.nap,step)
  if(washing){g.restore();splash(a)}
  if(now<a.heart)drawHeart(x-2,y-23+hover);else if(a.nap){g.fillStyle=cream;g.font='7px monospace';g.fillText('z',x+6,y-15)}
  },true,{i})

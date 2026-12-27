@@ -14,39 +14,7 @@ function investigator(a,dir,f){
  const kind=Object.keys(COATS_SHOP).find(k=>COATS_SHOP[k]===a.coat)
  const work=kind==='coat_space',sport=kind==='coat_tracksuit',goth=kind==='coat_black_dress'
  const flesh='#ce9b75',warm='#e3b68c',shade='#98634e',hair='#3a2727',p=work||sport?d:'#34313b'
- // Колено остаётся под плащом. Смещается ступня, а не вся штанина.
- const legs=[]
- for(let j of [-1,1]){
- const hip=7+j*(side?1:2)
- if(sit){R(hip,22,4,6,ink);R(hip+1,22,2,4,p);R(hip,26,4,2,ink);R(hip,26,3,1,'#595055');continue}
- const phase=step?(step-1+(j<0?4:0))%8:0
- const lift=step?[1,1,0,0,0,0,0,1][phase]:0
- const offset=step?[0,2,3,2,0,-2,-3,-2][phase]:0
- const foot=side?7+offset+(step?0:j):hip+(angle?I(offset*.35):0)
- const knee=side?7+I(offset*.45)+lift:hip
- const ankle=27-lift
- const rows=[]
- for(let y=20;y<=ankle;y++){
- const u=I(y<24?hip+(knee-hip)*(y-20)/4:knee+(foot-knee)*(y-24)/(ankle-24))
- rows.push([u,y])
- }
- legs.push({j,foot,ankle,rows})
- }
- for(const leg of legs){
- for(let [u,y] of leg.rows)R(u,y,4,1,ink)
- R(leg.foot,leg.ankle,side?5:4,2,ink)
- }
- for(const {j,foot,ankle,rows} of legs){
- const cloth=work||sport?p:j===1?'#514e58':'#45434f'
- for(let [u,y] of rows){
- if(y===ankle)continue
- R(u+1,y,2,1,cloth)
- if(y===25)dot(u+1,y,sport?'#b5afa0':sh(cloth,.14))
- else if(sport)dot(u+1,y,'#b5afa0')
- }
- R(foot+1,ankle,side?3:2,1,'#735d50')
- dot(foot+(side?3:1),ankle,'#907461')
- }
+ gait(step,side,angle,sit,work,sport,p)
  g.translate(0,-rise+(reach===3?1:0))
  const x=side?5:4,w=18-2*x,end=sit?23:sport?21:work?22:24
  R(x,14,w,end-13,ink);R(x+1,14,w-2,end-14,c)
@@ -69,18 +37,19 @@ function investigator(a,dir,f){
  for(let j of [18,22])dot(mid-2,j,'#392c2a')
  if(!side){R(5,21,2,1,d);R(11,21,2,1,d)}
  }
- for(let j of side?[0]:[-1,1]){
- let X=7+j*5,sw=side?-I(stride*.8):I(j*stride/2),lift=reach&&(j===0||j===1)?reach:0
- R(X,15,4,5,ink);R(X+1,15,2,4,j>0?d:c);R(X+1,15,2,1,light)
- let ex=X+(side?sw+lift:0),ey=19+(side?0:sw)-lift+(sit?-1:0)
- for(let n=0;n<=3;n++){
- let px=I(X+(ex-X)*n/3),py=I(17+(ey-17)*n/3)
- R(px,py,4,3,ink);R(px+1,py,2,2,j>0?d:c)
- if(sport)dot(px+1,py,'#c4c4ac')
+ if(!work&&!sport&&!sit){
+ const wind=step?I(Math.abs(stride)*.55):0
+ if(side){
+ R(5-wind,21,6+wind,3,d);R(5-wind,23,5+wind,1,dark)
+ R(6-wind,20,1,3,c);R(11,15,1,4,light)
+ }else{
+ for(let j of [-1,1]){
+ let hem=20+Number(j*stride>0)
+ R(4+(j+1)*4,hem,2,4,c);R(4+(j+1)*4,hem+3,2,1,d)
  }
- R(ex+1,ey+1,2,1,dark);R(ex+1,ey+2,2,1,flesh)
- if(work)R(X+1,16,2,1,ivory)
  }
+ }
+ sleeves({side,angle,rear,step,reach,sit,work,sport,c,d,light,dark,flesh})
  if(!side&&!rear){
  if(kind==='coat_navy'){R(3,15,3,1,gold);R(12,15,3,1,gold);R(10,17,2,1,'#b9ab80')}
  if(kind==='coat_green'){R(5,18,3,2,d);R(10,18,3,2,d);dot(6,18,gold);dot(11,18,gold)}
@@ -132,5 +101,63 @@ function headwear(h,side,rear){
  case 'wiz':for(let j=0;j<8;j++){let w=1+I(j*.6);R(11-I(j*.3)-w,j,w*2,1,c)}brim(1,8,16);R(5,7,8,1,b);dot(10,4,b);dot(8,6,ivory);break
  case 'cap':R(3,5,12,3,c);R(5,4,8,1,hi);R(4,7,10,2,'#222634');R(8,6,2,2,b);R(5,9,8,1,ink);break
  case 'ushanka':R(3,5,12,4,c);R(4,4,10,2,c);R(5,5,8,3,b);R(3,7,2,5,lo);R(13,7,2,5,lo);dot(9,6,gold);break
+ }
+}
+
+function gait(step,side,angle,sit,work,sport,p){
+ // Колено остаётся под плащом. Смещается ступня, а не вся штанина.
+ const legs=[]
+ for(let j of [-1,1]){
+ const hip=7+j*(side?1:2)
+ if(sit){R(hip,22,4,6,ink);R(hip+1,22,2,4,p);R(hip,26,4,2,ink);R(hip,26,3,1,'#595055');continue}
+ const phase=step?(step-1+(j<0?4:0))%8:0
+ const lift=step?[1,1,0,0,0,0,0,1][phase]:0
+ const offset=step?[0,2,3,2,0,-2,-3,-2][phase]:0
+ const foot=side?7+offset+(step?0:2*j):hip+(angle?I(offset*.35):0)
+ const knee=side?7+I(offset*.45)+lift+(step?0:j):hip
+ const ankle=27-lift
+ const rows=[]
+ for(let y=20;y<=ankle;y++){
+ const u=I(y<24?hip+(knee-hip)*(y-20)/4:knee+(foot-knee)*(y-24)/(ankle-24))
+ rows.push([u,y])
+ }
+ legs.push({j,foot,ankle,rows})
+ }
+ for(const leg of legs){
+ for(let [u,y] of leg.rows)R(u,y,4,1,ink)
+ R(leg.foot,leg.ankle,side?5:4,2,ink)
+ }
+ for(const {j,foot,ankle,rows} of legs){
+ const cloth=work||sport?p:sh(p,j===1?.13:.075)
+ for(let [u,y] of rows){
+ if(y===ankle)continue
+ R(u+1,y,2,1,cloth)
+ if(y===25)dot(u+1,y,sport?'#b5afa0':sh(cloth,.14))
+ else if(sport)dot(u+1,y,'#b5afa0')
+ }
+ R(foot+1,ankle,side?3:2,1,'#735d50')
+ dot(foot+(side?3:1),ankle,'#907461')
+ }
+}
+
+function sleeves({side,angle,rear,step,reach=0,sit=false,work=false,sport=false,c,d,light,dark,flesh}){
+ const swing=[0,0,-1,-3,-2,0,2,3,1][step]
+ for(let j of side?[0]:[-1,1]){
+ let u=side?7:7+j*5,rate=reach&&j>=0?reach:0
+ let wrist=side?u+swing+rate:u+(sit?-j*2:angle?I(swing*j*.45):0)
+ let lift=side?I(Math.abs(swing)*.45):Math.max(0,I(j*swing*.6))
+ let end=21-lift-rate-(sit?1:0)
+ let elbow=I((u+wrist)/2)-(side?1:0)
+ for(let y=15;y<=end+1;y++){
+ let px=y<=17?I(u+(elbow-u)*(y-15)/2):I(elbow+(wrist-elbow)*Math.min(1,(y-17)/Math.max(1,end-17)))
+ let col=j>0?d:c
+ R(px,y,4,1,side?dark:ink)
+ if(y===end+1)continue
+ if(y===end){R(px+1,y,2,1,rear?sh(flesh,-.2):flesh);continue}
+ R(px+1,y,2,1,y===15?light:y===end-1?dark:col)
+ if(y===17)dot(px+1,y,d)
+ if(sport)dot(px+1,y,ivory)
+ if(work&&y===16)R(px+1,y,2,1,ivory)
+ }
  }
 }

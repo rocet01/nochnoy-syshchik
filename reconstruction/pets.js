@@ -11,8 +11,8 @@ tank=i=>i===5,water=i=>[4,5,7,11].includes(i),
 cream='#ffe5ac',edge='#161521',brown='#694139',brass='#ce9961';
 let g,now=0,ix=0,tab=0,draft={},heart=0,locked=false;
 const I=Math.round,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(I(x),I(y),I(w),I(h))},box=(x,y,w,h,c)=>{R(x,y,w,h,edge);R(x+1,y+1,w-2,h-2,c)},dot=(x,y,c)=>R(x,y,1,1,c);
-function animal(i,s,x,y,flip=false,nap=false){
- if(i<0)return;if(i===0)return tabby(s,x,y,flip,nap,false);g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1);
+function animal(i,s,x,y,flip=false,nap=false,walking=false){
+ if(i<0)return;if(i===0)return tabby(s,x,y,flip,nap,walking);g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1);
  const a=dyes[s.tone]||colors[i],b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick)),blink=nap||now%3600<115;
  function eye(x,y){R(x,y,2,blink?1:2,edge);if(!blink)dot(x,y,'#b6986b')}
  if(i===5){
@@ -22,41 +22,8 @@ function animal(i,s,x,y,flip=false,nap=false){
  R(-5,-1,3,3,fin);dot(-5,-2,col);dot(-5,2,col)
  R(-3,-1,8,3,fin);R(-2,-2,5,4,col);R(0,-3,2,1,fin)
  R(-2,0,6,1,sh(col,.32));R(-1,1,3,1,'#c9b599');dot(3,-1,ink);dot(4,0,col);g.restore()}
- }else if(i===4){
- box(-7,-4,15,4,h);box(-6,-10,10,9,a);R(-4,-8,6,5,b);R(-3,-7,4,2,h);R(4,-8,4,6,h);for(let k of [4,7]){R(k,-10,1,3,h);dot(k,-10,edge)}
- }else{
- if([0,1,6,10,13].includes(i)){box(-9,-8+w,5,7,a);box(-10,-12+w,5,7,b);R(-9,-11+w,3,2,i===10?edge:cream)}
- if(i===9)for(let n=0;n<6;n++)R(-8+n*2,-13+(n%2),2,9,'#69453c')
- if(i===14)for(let f of [-1,1]){g.save();g.scale(f,1);R(4,-11+w,6,7,b);R(8,-13+w,4,6,b);R(11,-14+w,2,5,edge);R(9,-7+w,2,2,b);R(6,-5+w,2,2,b);R(7,-8+w,1,4,h);g.restore()}
- box(-5,-8,11,8,i===11?'#486844':b);R(-2,-6,5,5,cream);R(-5,-2,3,2,b);R(3,-2,3,2,b)
- if(nap)g.translate(0,3);else g.translate(0,-Math.max(0,w));
- for(let f of [-1,1]){
- g.save();g.scale(f,1)
- if(i===2){box(1,-22,5,11,a);R(3,-20,1,7,'#ea9b8d')}
- else if(![7,11,9].includes(i)){box(3,-16,4,6,b);R(4,-14,2,3,i===1?b:'#efa495');if(i===1)box(5,-12,4,8,b)}
- g.restore()}
- R(-4,-13,9,10,edge);R(-6,-11,13,6,edge);R(-5,-12,11,8,edge)
- R(-4,-11,9,7,b);R(-5,-10,11,4,a);R(-4,-12,9,6,a);R(-3,-12,6,1,h);R(-3,-6,7,2,a);if(i===10||i===8)R(-5,-10,11,4,i===8?cream:'#504757')
- if(i===7){box(-6,-15,5,6,a);box(2,-15,5,6,a)}
- if(s.skin===1)R(-5,-12,4,4,b);if(s.skin===2)for(let n of [-3,0,3])R(n,-12,1,3,b)
- if(s.skin===3){R(-5,-12,11,3,'#41426a');dot(0,-11,cream)}
- const ey=i===7?-13:-10;eye(-4,ey);eye(3,ey);R(-2,-6,5,2,i===3?'#bc525a':'#ddc298');R(0,-7,1,2,edge);
- if(i===3){dot(-1,-5,edge);dot(1,-5,edge)}if(i===8)R(0,-7,2,2,'#e29a39')
- dress(i,s,b,h,a)
- if(s.wear){R(-5,-4,11,2,['','#b74039','#345d70','#c09041'][s.wear]);R(2,-3,2,3,'#914139')}
- if(s.eyes){g.strokeStyle=edge;for(let n of s.eyes===1?[-5,2]:[2])g.strokeRect(n+.5,ey-.5,3,4)}
- }
- let top=i===4?-11:i===7?-16:-14
- if(s.hat===1){g.translate(i===4?0:-2,0);R(-3,top-2,3,3,'#d74a5c');R(1,top-2,3,3,'#d74a5c');R(0,top-1,1,2,cream)}
- if(s.hat===2){box(-3,top-5,7,6,'#36354a');R(-5,top,11,1,edge);R(-2,top-1,5,1,brass)}
- if(s.hat===3){R(-5,top-2,9,3,'#923244');R(-1,top-3,2,1,'#cd6562')}
+ }else creature(i,s,walking,nap)
  g.restore()
-}
-function city(x,y,w,h){
- box(x,y,w,h,'#223453');for(let j=0;j<w-8;j+=9){let k=6+(j*13)%Math.max(7,h-13);R(x+3+j,y+h-k-2,8,k,'#10192e');for(let z=0;z<k-3;z+=4)R(x+5+j,y+h-k+z,2,2,(z+j)%5?'#3b4963':brass)}
- for(let j=0;j<37;j++)R(x+2+(j*41)%(w-5),y+1+(j*17+now*.046)%(h-5),1,3,'#91b2db55')
- for(let j=1;j<4;j++)R(x+w*j/4,y,2,h,edge);R(x,y+h*.4,w,2,edge);R(x-2,y+h,w+4,3,brown)
- for(let j of [x,x+w-7]){R(j,y,7,h,'#542c3c');R(j+2,y,2,h,'#79434b');R(j,y+h*.64,7,2,brass)}
 }
 function tankArt(x,y,s){
  let c=['#724534','#365565','#ae723a'][s.tank||0];box(x-23,y-14,46,14,c);R(x-22,y-13,44,2,brass);R(x-1,y-11,1,10,edge);R(x-4,y-7,2,1,cream);R(x+2,y-7,2,1,cream)
@@ -74,7 +41,7 @@ function portrait(){
  panel(16,64,112,23,ink,'#916349','#40232b')
  for(let k=0;k<13;k++)for(let y of [67,83])R(21+k*8,y,3,1,'#906849')
  penumbra(74,78,33,5,'#0a0612cf')
- g.save();if(ix===5){g.scale(2,2);tankArt(36,43,draft)}else{g.translate(72,78-(heart>now?3:0)-(ix===14?9:0));g.scale(3,3);animal(ix,draft,0,0)}g.restore()
+ g.save();if(ix===5){g.scale(2,2);tankArt(36,43,draft)}else{g.translate(72,78-(heart>now?3:0)-(ix===14?9:0));const z=[4,7,9,11,12].includes(ix)?4:3;g.scale(z,z);animal(ix,draft,0,0)}g.restore()
   if(heart>now)drawHeart(89,22+I((heart-now)/100))
 }
 function drawHeart(x,y){R(x,y,5,2,'#ef8976');R(x+1,y+2,3,1,'#ef8976');dot(x+2,y+3,'#ef8976');dot(x+2,y,edge)}

@@ -58,5 +58,5 @@ function objective(c){
  let m=missions[c.side.j]
  return '<h3>'+m[0]+' · +300</h3><p>'+m[1]+'</p>'+c.side.objs.map(o=>'<div>◇ '+c.map.rooms[o.room].n+' · '+o.name+'</div>').join('')
 }
-return {objective,grain,figure,interior,material,litter,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y),album,eggList}
+return {objective,grain,pane,figure,interior,material,litter,start,home,open,exit,act,attach,side,doors,tap:(x,y)=>tap(x+cam,y),album,eggList}
 })()

@@ -30,21 +30,6 @@ function buttons(){
  const cash=document.querySelector('.ncRoom .pill')
  if(cash)cash.textContent='Кабинет · '+hCoin()
 }
-function dress(i,s,b,h,a){
- const ink='#221a27'
- if(i===0){R(-6,-6,3,1,cream);R(4,-6,3,1,cream);R(0,-12,1,2,b);dot(-2,-12,b);dot(2,-12,b)}
- if(i===1){R(-3,-7,7,3,h);R(-1,-7,3,2,ink);R(0,-5,2,2,'#e98d85')}
- if(i===2){R(-1,-6,3,1,'#d77974');R(0,-5,1,2,'#fff7db')}
- if(i===3){R(-2,-6,5,3,'#e87379');dot(-1,-5,b);dot(1,-5,b)}
- if(i===6){R(-5,-7,3,3,cream);R(3,-7,3,3,cream);R(-2,-6,5,3,cream);R(-1,-6,3,1,ink);dot(0,-5,ink)}
- if(i===7){R(-3,-6,7,1,b);dot(-4,-7,b);dot(4,-7,b);R(-5,-9,2,1,'#dc9a78');R(4,-9,2,1,'#dc9a78')}
- if(i===8){R(-4,-11,3,1,cream);R(2,-11,3,1,cream);R(-1,-7,3,1,'#ce8641');dot(0,-6,brass)}
- if(i===9){for(let k=0;k<5;k++){R(-5+k*2,-14-k%2,1,3,'#614033');dot(-5+k*2,-14-k%2,brass)}}
- if(i===11){R(-5,-5,11,4,'#315445');for(let k=-4;k<=4;k+=4)R(k,-5,2,2,'#7d9c56')}
- if(i===12){R(-5,-7,3,3,'#f6c890');R(3,-7,3,3,'#f6c890');R(-2,-6,5,3,cream);dot(0,-6,'#bd7561')}
- if(i===13){R(4,-5,4,3,'#7f4e32');R(5,-3,2,3,'#bf8651')}
- if(i===14){R(-2,-6,1,2,'#fff9db');R(2,-6,1,2,'#fff9db');R(0,-7,1,2,'#c4848d');R(-4,-15,1,2,'#c784a7');R(4,-15,1,2,'#c784a7')}
-}
 function swatches(){
  return '<div class="ncSwatches">'+dyes.map((c,i)=>'<button title="'+tones[i]+'" aria-label="'+tones[i]+'" class="'+((draft.tone||0)===i?'picked':'')+'" data-nc="dye'+i+'"><i style="background:'+(c||colors[ix])+'"></i></button>').join('')+'</div>'
 }

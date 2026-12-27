@@ -7,7 +7,7 @@ def patch(a,b):
  assert a in s,a
  s=s.replace(a,b,1)
 patch('</head>','<style>'+read('style.css')+'</style></head>')
-patch('(function boot(){','\n'.join(read(f+'.js') for f in ['pets','study','interiors','figures','detective','living','bundles','office','materials','details','cases'])+';\n(function boot(){')
+patch('(function boot(){','\n'.join(read(f+'.js') for f in ['pets','study','noir','animals','interiors','figures','detective','living','bundles','office','materials','details','cases'])+';\n(function boot(){')
 patch('const v={menu:',"const v={home:'vHome',menu:")
 patch("if(STATE.screen==='scene')this.mountScene();","if(STATE.screen==='scene')this.mountScene();if(STATE.screen==='home')NC.start();")
 patch('  vMenu(){','  vHome(){return NC.home()},\n  vMenu(){')

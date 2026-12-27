@@ -2,12 +2,13 @@
 const sourceSizes={bookshelf:[42,47],shelf:[46,47],wardrobe:[34,47],sofa:[49,27],lamp:[16,35],desk:[60,38],plant:[22,28],fireplace:[50,37],clock:[20,44]}
 function interior(cv,type,o,v,pal){
  const size=sourceSizes[type],w=cv.width-2,h=cv.height-2
- if(!size&&!['bed','chest','dresser','nightstand','armchair','table','filecab'].includes(type))return false
+ if(!size&&!['chair','coffee','bench','barrel','trash','bar','counter','bed','chest','dresser','nightstand','armchair','table','filecab'].includes(type))return false
  const target=cv.getContext('2d'),prev=g
  target.clearRect(0,0,w+2,h+2)
  target.save();target.translate(1,1);target.imageSmoothingEnabled=false
  try{
  const wd=pal?.wood||'#714737',f=pal?.fab||'#5c3842'
+ if(fittings(type,w,h,pal||PAL.study,o,v))return true
  if(size){
  const [sw,sh]=size,tmp=mkCanvas(sw,sh);g=tmp.getContext('2d')
  furnitureArt(type,Math.ceil(sw/2),sh,{lights:true,fire:false,plant:0,scene:true,variant:v,fab:f})

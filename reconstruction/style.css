@@ -62,3 +62,16 @@
 .ncGrid>div:last-child>.ncTop:first-child .primary{background:#3c3431;color:#efd2a4;box-shadow:inset 0 -2px #c79b5a}
 @media(max-width:540px){.mbox.friends>.ncTop{justify-content:center;text-align:center}.mbox.friends .ncTop>div:first-child h2{font-size:20px}.friends .ncGrid>div:first-child{text-align:center}.petTiles span{font-size:10px}}
 .agentStamp{display:flex;align-items:center;gap:18px;margin:0 0 16px}.agentStamp canvas{width:96px;height:96px;flex:none;border:1px solid #947452;image-rendering:pixelated}.agentStamp p{margin:0}
+.ncRoom #homeAct{right:auto;left:50%;transform:translateX(-50%);box-shadow:0 2px 6px #05070c88;border:1px solid #e8c28c;border-radius:3px;font:600 15px system-ui}
+.ncRoom #homeAct:active{transform:translate(-50%,2px)}
+@media(orientation:landscape){
+ .ncRoom #homeAct{bottom:14px;max-width:42vw;min-height:40px;padding:8px 14px}
+ .ncRoom #homeAct.lowHero{position:fixed;top:10px;bottom:auto;left:48%;max-width:38vw}
+ .ncRoom:has(#homeAct:not([hidden])) .keys{visibility:hidden}
+}
+@media(orientation:portrait){
+ .ncRoom #homeAct{bottom:145px;width:max-content;max-width:90vw}
+ .ncRoom #homeAct.lowHero{position:fixed;bottom:auto;top:57px}
+}
+.friends .ncGrid .ncTop span+div .btn.sm{min-width:33px;padding:5px}
+@media(max-width:540px){.mbox.friends>.ncTop{justify-content:space-between}.mbox.friends>.ncTop>div:first-child small{font-size:10px;letter-spacing:0}.mbox.friends>.ncTop>div:first-child h2{font-size:18px}.mbox.friends .ncTop>div:first-child{min-width:0}.mbox.friends>.ncTop .btn{font-size:12px;padding:6px}.mbox.friends .ncGrid .ncTop>span{font-size:13px}}
