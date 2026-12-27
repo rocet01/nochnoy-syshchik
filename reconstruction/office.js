@@ -7,9 +7,17 @@ function objects(){
  function add(k,x,y,w,z,title,draw,soft=false,data={}){items.push({k,x,y,w,z,title,draw,soft,...data})}
  function furniture(k,type,x,y,title){
  let [w,z]=({desk:[60,38],lamp:[16,35],sofa:[49,28],bookshelf:[40,47],shelf:[44,47],wardrobe:[34,47],clock:[19,44],fireplace:[50,47]})[type]||[18,31]
- add(k,x,y,w,z,title,()=>furnitureArt(type,x,y))}
+ add(k,x,y,w,z,title,()=>modelArt(type,x,y))}
  furniture('archive','bookshelf',29,54,'Архив')
- if(residents().includes(5))add('fish',75,54,46,40,mealStatus(5,'fish')||'Покормить рыбок',()=>tankArt(75,54,style(5)),false,{i:5})
+ add('window',155,50,106,46,h.windowOpen?'Закрыть окно':'Открыть окно',()=>{},true)
+ if(residents().includes(5)){
+ add('fish',75,54,46,40,mealStatus(5,'fish')||'Покормить рыбок',()=>tankArt(75,54,style(5)),false,{i:5})
+ add('bonus',75,55,43,11,'Бонусные дела',()=>{
+ panel(59,43,32,9,ink,'#805442','#492f2d')
+ for(let x of [63,84])R(x,47,3,1,brass)
+ R(70,45,10,5,brass);R(71,46,8,3,'#e1cba1');R(72,47,6,1,ink)
+ },true)
+ }
  else furniture('bonus','shelf',72,54,'Бонусные дела')
  furniture('board','clock',222,54,'Рекорды')
  furniture('fire','fireplace',257,54,h.fire?'Потушить камин':'Зажечь камин')
@@ -20,7 +28,7 @@ function objects(){
  furniture('plant',h.plant>=3?'palm':'plant',295,114,'Полить растение')
  add('radio',291,157,28,29,'Радио',wireless)
  add('egg',236,164,40,34,'Дела-пасхалки',testimonyShelf)
- add('door',160,181,42,16,'Выбрать дело',stairwell)
+ add('door',160,181,42,16,STATE.case&&!STATE.solved?'Продолжить дело':'Выбрать дело',stairwell)
  add('clean',263,160,12,15,'Прибраться',()=>{panel(257,147,12,13,ink,'#8c7861','#554241');for(let k=0;k<3;k++)R(259+k*3,149,1,9,'#302635');R(256,146,14,2,'#97826b');if(!dirty())toy('paper',264,148)},true)
  add('album',37,161,34,22,'Мои питомцы',()=>{
  cabinet(20,162,34)
@@ -36,13 +44,16 @@ function plot(a,x,y){
  if(d<n){best=z;n=d;if(n<9)break}
  for(let l of [z-80,z+80,z-1,z+1])if(!seen.has(l)&&free((l%80)*4,Math.floor(l/80)*4)){seen.set(l,z);q.push(l)}
  }
- let path=[];for(let z=best;z!==start;z=seen.get(z))path.push({x:z%80*4,y:Math.floor(z/80)*4});return path
+ let path=[];for(let z=best;z!==start;z=seen.get(z))path.push({x:z%80*4,y:Math.floor(z/80)*4});return a===hero?shorten(path,a):path
 }
 function tap(x,y){
- if(seated){seated=false;return}
+ seated=false
  let o=items.filter(o=>Math.abs(x-o.x)<o.w/2+3&&y>=o.y-o.z-3&&y<=o.y+4).sort((a,b)=>b.y-a.y)[0]
  pending=o
- if(o&&o.k==='desk'){
+ if(o?.k==='window')route=plot(hero,clamp(x,110,199),60)
+ else if(o?.k==='door')route=plot(hero,160,172)
+ else if(o?.k==='sit')route=plot(hero,60,112)
+ else if(o&&o.k==='desk'){
  let side=[{x:160,y:84},{x:124,y:103},{x:196,y:103},{x:160,y:122}].sort((a,b)=>dist(hero,a)-dist(hero,b))[0]
  route=plot(hero,side.x,side.y)
  }else if(o?.k==='bath')route=plot(hero,25,144)
@@ -64,10 +75,14 @@ function use(o){
  let h=cfg(),k=o.k;face=dir8(o.x-hero.x,o.y-hero.y)||face;anim={x:o.x,y:o.y,k,start:now};SFX.click()
  if(['archive','shop','bonus','board','bonus2'].includes(k)){STATE.screen=k==='bonus2'?'bonus':k;UI.render();return}
  if(k==='album')return album()
- if(k==='door')return caseFiles()
+ if(k==='window'){h.windowOpen=!h.windowOpen;noiseHit(.33,.05,1100,'lowpass',0)}
+ if(k==='door')return STATE.case&&!STATE.solved?resumeCase():caseFiles()
  if(k==='egg')return eggList()
  if(k==='desk')return caseFiles()
- if(k==='sit')seated=true
+ if(k==='sit'){
+ if(Math.hypot(hero.x-60,hero.y-112)>5){pending=o;route=plot(hero,60,112);return}
+ seated=true
+ }
  if(k==='radio')return radio()
  if(k==='lamp')h.lights=!h.lights
  if(k==='fire')h.fire=!h.fire
@@ -80,9 +95,9 @@ function update(dt){
  let dx=j?j.x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=j?j.y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),speed=(ENG.sprint||keys.shift?120:82)*dt
  if(dx||dy){route=[];pending=null;seated=false}
  else if(route.length){let p=route.at(-1);dx=p.x-hero.x;dy=p.y-hero.y;let n=Math.hypot(dx,dy);if(n<=speed){speed=n;route.pop()}}
- else if(pending){let o=pending;pending=null;walking=false;frame=0;if(o.k==='desk'||dist(hero,o)<33)use(o);return}
+ else if(pending){let o=pending;pending=null;walking=false;frame=0;if(o.k==='desk'||o.k==='window'||dist(hero,o)<33)use(o);return}
  walking=!!(dx||dy)
- if(walking){let sx=hero.x,sy=hero.y,n=Math.hypot(dx,dy);dx*=speed/n;dy*=speed/n;face=dir8(dx,dy)||face;if(free(hero.x+dx,hero.y))hero.x+=dx;if(free(hero.x,hero.y+dy))hero.y+=dy;dx=hero.x-sx;dy=hero.y-sy;let moved=Math.hypot(dx,dy);walking=moved>0;hero.gait=((hero.gait||0)+moved)%40;frame=1+Math.floor(hero.gait/5)}else{frame=0;hero.gait=0}
+ if(walking){let sx=hero.x,sy=hero.y,n=Math.hypot(dx,dy);dx*=speed/n;dy*=speed/n;face=dir8(dx,dy)||face;if(free(hero.x+dx,hero.y+dy)){hero.x+=dx;hero.y+=dy}else{if(free(hero.x+dx,hero.y))hero.x+=dx;if(free(hero.x,hero.y+dy))hero.y+=dy;}dx=hero.x-sx;dy=hero.y-sy;let moved=Math.hypot(dx,dy);walking=moved>0;hero.gait=((hero.gait||0)+moved)%40;frame=1+Math.floor(hero.gait/5)}else{frame=0;hero.gait=0}
  simulation(dt,dt?dx/dt:0,dt?dy/dt:0)
 }
 function draw(){
@@ -111,8 +126,8 @@ function draw(){
  if(h.fire){fx(257,44,46,'#fb862848');penumbra(257,55,45,29,'#ea7a2830')}
  if(h.lights)fx(141,86,46,'#d9964824')
  souvenir();midnight(h);finish()
- const metric=o=>o.k==='desk'?Math.hypot(Math.max(0,Math.abs(hero.x-160)-30),Math.max(0,Math.abs(hero.y-102)-14)):dist(hero,o)
- focus=items.filter(o=>metric(o)<(o.k==='desk'?15:o.soft?13:Math.max(22,o.w*.64))).sort((a,b)=>metric(a)-metric(b))[0]
+ const metric=o=>o.k==='window'?Math.hypot(Math.max(0,Math.abs(hero.x-155)-45),hero.y-52):o.k==='fish'?Math.hypot(hero.x-75,hero.y-54)-(hero.x<75?3:0):o.k==='desk'?Math.hypot(Math.max(0,Math.abs(hero.x-160)-30),Math.max(0,Math.abs(hero.y-102)-14)):dist(hero,o)
+ focus=items.filter(o=>metric(o)<(o.k==='desk'?15:o.k==='window'?18:o.k==='bonus'&&o.soft?22:o.soft?13:Math.max(22,o.w*.64))).sort((a,b)=>metric(a)-metric(b))[0]
  if(focus&&focus.k!=='door'&&!seated){let y=focus.y-focus.z-6+Math.sin(now/280);if(Math.abs(hero.x-focus.x)>10||y<hero.y-30||y>hero.y+3){R(focus.x-2,y,5,2,cream);dot(focus.x,y+2,cream)}}
  g.restore()
 }
@@ -125,12 +140,19 @@ function start(){
  cv.width=ENG.VW=vw;cv.height=ENG.VH=192
  let scale=Math.min(w/vw,h/192);cv.style.width=vw*scale+'px';cv.style.height=192*scale+'px'
  }
- resize();let last=performance.now(),width=innerWidth,height=innerHeight
+ sash=Number(!!cfg().windowOpen);let rainLevel=-1;resize();let last=performance.now(),width=innerWidth,height=innerHeight
  function step(t){
  if(id!==session||!cv.isConnected)return
  if(width!==innerWidth||height!==innerHeight){resize();width=innerWidth;height=innerHeight}
  now=t;let dt=Math.min(.04,(t-last)/1000);last=t
  if(!document.hidden&&!SDK.paused){
+ const target=cfg().windowOpen?1:0
+ sash+=(target-sash)*(1-Math.exp(-7*dt))
+ const entering=Math.hypot(hero.x-160,hero.y-173)<24
+ hinge+=((entering?1:0)-hinge)*(1-Math.exp(-9*dt))
+ if(_audioUnlocked&&!ADS.busy&&SAVE.settings.rain&&SAVE.settings.sound&&(!AMB.src||rainLevel!==target)){
+ rainLevel=target;AMB.start(target?.036:.006)
+ }
  objects();if(!$('modal').classList.contains('on')&&!ADS.busy)update(dt)
  if(!cv.isConnected)return
  cam=I(clamp(hero.x-vw/2,0,320-vw));g=cv.getContext('2d');g.imageSmoothingEnabled=false;draw();portrait();dial();buttons()
@@ -160,7 +182,7 @@ document.addEventListener('click',e=>{
  SAVE.settings.music=k==='toggle'?!SAVE.settings.music:true
  if(k.startsWith('track-'))MUSIC.setTrack(k.slice(6))
  SAVE.settings.music?MUSIC.start():MUSIC.stop();saveNow();return radio()}
- if(k==='resume'){UI.closeModal(true);if(ENG.player)ENG.player.app=playerApp();STATE.screen='scene';UI.render();return}
+ if(k==='resume')return resumeCase()
  if(k==='exit')return exit()
  if(k==='act')return act()
  if(k==='friends')return album()

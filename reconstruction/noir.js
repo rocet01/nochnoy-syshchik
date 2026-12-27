@@ -1,6 +1,7 @@
 // Освещение и архитектура в координатах комнаты. Свет не попадает поверх интерфейса.
 function stairwell(){
- const open=clamp(1-Math.hypot(hero.x-160,hero.y-171)/36,0,1)
+ const open=hinge
+ if(open>.01)penumbra(160,172,26,20,'#ef9b53'+Math.round(open*72).toString(16).padStart(2,'0'))
  R(136,177,48,15,ink)
  for(let n=0;n<4;n++){
  let w=18-n,y=177+4*n
