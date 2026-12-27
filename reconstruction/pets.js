@@ -14,11 +14,14 @@ const I=Math.round,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(I(x),I(y),I(w),I(h))
 function animal(i,s,x,y,flip=false,nap=false){
  if(i<0)return;g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1);
  const a=dyes[s.tone]||colors[i],b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick)),blink=nap||now%3600<115;
- function eye(x,y){R(x,y,2,blink?1:3,edge);if(!blink)dot(x,y,cream)}
+ function eye(x,y){R(x,y,2,blink?1:2,edge);if(!blink)dot(x,y,'#b6986b')}
  if(i===5){
- let col=[a,'#6bdce4','#f98177'][s.school||0];for(let j=0;j<3;j++){
+ let col=[a,'#5eb6bf','#d36a5c'][s.school||0];for(let j=0;j<3;j++){
  g.save();g.translate(I(Math.sin(tick*.23+j*3)*9),-5-j*6);g.scale(Math.cos(tick*.23+j*3)>0?1:-1,1);
- R(-6,-2,2,5,col);R(-4,-1,2,3,col);box(-3,-2,8,5,col);R(-1,-1,1,3,cream);dot(3,0,edge);g.restore()}
+ let fin=sh(col,-.28)
+ R(-5,-1,3,3,fin);dot(-5,-2,col);dot(-5,2,col)
+ R(-3,-1,8,3,fin);R(-2,-2,5,4,col);R(0,-3,2,1,fin)
+ R(-2,0,6,1,sh(col,.32));R(-1,1,3,1,'#c9b599');dot(3,-1,ink);dot(4,0,col);g.restore()}
  }else if(i===4){
  box(-7,-4,15,4,h);box(-6,-10,10,9,a);R(-4,-8,6,5,b);R(-3,-7,4,2,h);R(4,-8,4,6,h);for(let k of [4,7]){R(k,-10,1,3,h);dot(k,-10,edge)}
  }else{
@@ -32,11 +35,12 @@ function animal(i,s,x,y,flip=false,nap=false){
  if(i===2){box(1,-22,5,11,a);R(3,-20,1,7,'#ea9b8d')}
  else if(![7,11,9].includes(i)){box(3,-16,4,6,b);R(4,-14,2,3,i===1?b:'#efa495');if(i===1)box(5,-12,4,8,b)}
  g.restore()}
- box(-6,-13,13,10,a);R(-4,-12,9,1,h);if(i===10||i===8)R(-5,-10,11,4,i===8?cream:'#504757')
+ R(-4,-13,9,10,edge);R(-6,-11,13,6,edge);R(-5,-12,11,8,edge)
+ R(-4,-11,9,7,b);R(-5,-10,11,4,a);R(-4,-12,9,6,a);R(-3,-12,6,1,h);R(-3,-6,7,2,a);if(i===10||i===8)R(-5,-10,11,4,i===8?cream:'#504757')
  if(i===7){box(-6,-15,5,6,a);box(2,-15,5,6,a)}
  if(s.skin===1)R(-5,-12,4,4,b);if(s.skin===2)for(let n of [-3,0,3])R(n,-12,1,3,b)
  if(s.skin===3){R(-5,-12,11,3,'#41426a');dot(0,-11,cream)}
- const ey=i===7?-13:-10;eye(-4,ey);eye(3,ey);R(-2,-6,5,2,i===3?'#bc525a':cream);R(0,-7,1,2,edge);
+ const ey=i===7?-13:-10;eye(-4,ey);eye(3,ey);R(-2,-6,5,2,i===3?'#bc525a':'#ddc298');R(0,-7,1,2,edge);
  if(i===3){dot(-1,-5,edge);dot(1,-5,edge)}if(i===8)R(0,-7,2,2,'#e29a39')
  dress(i,s,b,h,a)
  if(s.wear){R(-5,-4,11,2,['','#b74039','#345d70','#c09041'][s.wear]);R(2,-3,2,3,'#914139')}
@@ -79,7 +83,8 @@ function bond(i,kind){
  heart=now+1400
 }
 let actionKey='',choices=[],pick=0
-function bill(){
+function bill(){return petBill(ix,draft,choices)}
+function petBill(ix,draft,choices){
  let p=cfg(),out=[],add=(k,n)=>{if(!p.own[k])out.push([k,n])}
  if(ix>=3)add('pet'+ix,60+(ix%5)*15)
  for(let k of choices)if(draft[k])add(ix+'-'+k+draft[k],k==='tone'?15:30)

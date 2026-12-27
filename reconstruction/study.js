@@ -24,7 +24,11 @@ function skyline(){
  for(let x of [99,144,153,204]){R(x,2,2,44,'#111629');R(x,3,1,39,'#202741')}
  for(let y of [4,8,11,14]){R(100,y,109,2,'#0a1022');R(100,y+2,109,1,'#29395b')}
  for(let x of [117,151,173,194])R(x,6,1,9,'#42547b')
- for(let x of [97,207]){R(x,3,7,45,'#392131');R(x+2,4,2,43,'#693544');R(x+5,4,1,43,'#482536');R(x,32,7,2,'#a26e4c')}
+ for(let x of [97,207]){R(x,3,7,45,'#392131');R(x+2,4,2,43,'#4b2c39');R(x+5,4,1,43,'#482536');R(x,32,7,2,'#a26e4c')}
+ for(let k=0;k<19;k++){
+ let x=106+I(seed()*98),v=((now*(.003+seed()*.008)+k*13)%39)
+ R(x,5+v,1,1+I(seed()*4),'#88aacc3d');dot(x,6+v,'#a5bfd65c')
+ }
  R(96,46,119,4,ink);R(96,46,118,1,'#835648');R(97,47,116,1,'#523335')
 }
 function roomBase(){
@@ -35,14 +39,15 @@ function roomBase(){
  floorArt()
  R(8,51,304,4,'#100e1866');R(8,55,304,3,'#110f1a33')
  skyline()
- penumbra(151,59,86,37,"#5877a54e")
+ penumbra(151,59,86,37,"#456b9245")
  g.save();g.beginPath();g.rect(10,50,300,132);g.clip()
- for(let x of [106,121,134,158,168,186,196]){
- let f=g.createLinearGradient(0,50,0,98);f.addColorStop(0,'#8aaaf32f');f.addColorStop(1,'#3c568200')
+ for(let x of [109,121,133,157,169,181,193]){
+ let f=g.createLinearGradient(0,50,0,98);f.addColorStop(0,'#93b5df27');f.addColorStop(1,'#3c568200')
  g.fillStyle=f;g.beginPath();g.moveTo(x,50);g.lineTo(x+10,50);g.lineTo(x-15,107);g.lineTo(x-28,107);g.fill()
  }
+ for(let n=0;n<5;n++)R(102-n*3,53+n*6,103,2,'#070c1e40')
  g.restore()
-
+ castShadows()
 }
 function furnitureArt(type,x,y,scene=null){
  g.save();g.translate(x,y)
@@ -71,17 +76,17 @@ function furnitureArt(type,x,y,scene=null){
  for(let i of [-20,17])R(i,-5,4,5,ink)
  panel(-22,-27,44,24,ink,'#55404a','#2a252e')
  for(let i of [-19,0]){
- panel(i,-25,19,12,'#282025','#705456',scene?.fab||'#624044')
+ panel(i,-25,19,12,'#282025','#705456',scene?.fab||'#453239')
  R(i+2,-23,15,1,'#835356');R(i+1,-14,17,1,'#36232e')
  for(let n of [4,13]){R(i+n,-20,2,2,'#392431');R(i+n,-18,2,1,'#936464')}
- panel(i,-13,19,8,'#37222a','#95635b',scene?.fab||'#724144')}
+ panel(i,-13,19,8,'#37222a','#95635b',scene?.fab||'#533537')}
  for(let x of [-18,1]){
  R(x,-11,16,1,'#aa665453');R(x,-7,16,1,'#48202b80')
  R(x,-23,1,9,'#bd7d6455');R(x+16,-24,1,10,'#35182673')
  }
  for(let n=0;n<9;n++){R(7+n,-16+n%2,1,10,'#403946');R(7+n,-15+n%2,1,8,n%3?'#53616a':'#647479');R(7+n,-9,1,1,'#a79576')}
  R(-20,-5,40,2,'#492a30')
- for(let i of [-24,18]){panel(i,-19,7,16,ink,'#98655e','#63363c');R(i+1,-16,5,2,'#48272d');dot(i+3,-7,brass)}
+ for(let i of [-24,18]){panel(i,-19,7,16,ink,'#734e46','#483039');R(i+1,-16,5,2,'#48272d');dot(i+3,-7,brass)}
  panel(-16,-20,9,8,'#392431','#8c624d','#ad7a55');R(-14,-18,5,4,'#94604a')
  }else if(type==='lamp'){
  if(!scene){R(-8,-2,16,2,'#171322');R(-6,-3,12,2,'#664a3a');R(4,-25,1,9,'#735c3e');R(4,-17,2,2,gold)}
@@ -154,16 +159,16 @@ function kilim(){
  dot(x-m,y+j,c);dot(x+m,y+j,c)
  }
  }
- for(let n=0;n<=14;n++)for(let y of [74,151])motif(104+n*8,y,2,n%2?'#a47151':'#826053')
- for(let n=0;n<9;n++)for(let x of [102,217])motif(x,81+n*8,2,n%2?'#a47151':'#826053')
- R(107,79,106,68,'#572930')
+ for(let n=0;n<=14;n++)for(let y of [74,151])motif(104+n*8,y,2,n%2?'#885c4c':'#826053')
+ for(let n=0;n<9;n++)for(let x of [102,217])motif(x,81+n*8,2,n%2?'#885c4c':'#826053')
+ R(107,79,106,68,'#39242b')
  for(let x=112;x<212;x+=12)for(let y=83;y<145;y+=10){
- motif(x,y,2,'#77383a');dot(x,y,'#9a5740')
+ motif(x,y,2,'#512d34');dot(x,y,'#6a403c')
  }
  for(let j=0;j<4;j++){
  g.save();g.translate(j%2?212:107,j>1?146:79);g.scale(j%2?-1:1,j>1?-1:1)
  for(let n=0;n<18;n++)R(0,n,18-n,1,n%5?'#352431':'#452d36')
- motif(5,5,4,'#94523f');motif(5,5,2,'#ba7851')
+ motif(5,5,4,'#94523f');motif(5,5,2,'#8e6653')
  for(let n=0;n<8;n++)R(2*n,15-2*n,2,2,'#8a5143')
  g.restore()
  }
@@ -178,7 +183,7 @@ function floorArt(){
  for(let y=51;y<184;y+=8)for(let x=8;x<312;){
  let w=Math.min(312-x,I(30+rng()*44))
  R(x,y,w,8,'#211b24')
- R(x,y+1,w-1,7,['#443438','#403138','#403237','#392e36','#3b3036'][I(rng()*4)])
+ R(x,y+1,w-1,7,['#393039','#352e34','#403237','#392e36','#3b3036'][I(rng()*4)])
  R(x+1,y+1,w-2,1,'#b28a7029')
  for(let k=0;k<12;k++){
  let u=I(rng()*(w-1)),v=y+2+I(rng()*5)
@@ -262,4 +267,36 @@ function bathArt(){
  R(13,120,24,4,'#d2c8b6');R(14,120,22,3,'#eee0c8');R(15,120,20,3,'#40586c');R(16,121,18,2,'#6698a8')
  R(18,125,2,2,'#b0bec0');R(15,115,1,6,gold);R(16,114,3,1,gold);R(18,115,1,2,brass)
  R(20+Math.sin(now*.003)*2,121,4,1,'#9fc2c6');toy('duck',31,122+I(Math.sin(now*.004)*.6))
+}
+
+// Холодный рассеянный свет и отдельные пятна света. Маска меняется только при переключении приборов.
+const masks=new Map()
+function midnight(h){
+ const id=Number(!!h.fire)+2*Number(!!h.lights)
+ if(!masks.has(id)){
+ const mask=mkCanvas(320,192),old=g
+ g=mask.getContext('2d')
+ R(0,0,320,192,'#03091b8c')
+ g.globalCompositeOperation='destination-out'
+ penumbra(154,28,89,90,'#000000ba')
+ penumbra(155,122,81,57,'#00000089')
+ if(h.lights){
+ penumbra(140,88,58,37,'#000000ff')
+ penumbra(22,85,47,50,'#000000e0')
+ }
+ if(h.fire)penumbra(257,44,50,54,'#000000ff')
+ g=old;masks.set(id,mask)
+ }
+ g.drawImage(masks.get(id),0,0)
+}
+function castShadows(){
+ g.save()
+ for(const o of items){
+ if(o.soft||o.k==='door')continue
+ const a=o.x-o.w*.46,b=o.x+o.w*.46,y=o.y,dx=(o.x-156)*.081,dy=o.k==='desk'?14:7
+ g.beginPath();g.moveTo(a,y-4);g.lineTo(b,y-4);g.lineTo(b+dx,y+dy);g.lineTo(a+dx,y+dy);g.closePath()
+ let grad=g.createLinearGradient(0,y-3,0,y+dy)
+ grad.addColorStop(0,'#06061599');grad.addColorStop(1,'#090b1a16');g.fillStyle=grad;g.fill()
+ }
+ g.restore()
 }

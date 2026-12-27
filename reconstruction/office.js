@@ -108,10 +108,10 @@ function draw(){
  for(let j=0;j<6;j++){let t=(p*3+j*.17)%1;R(x-1+t*2,end-10+10*t,1,2,['feed','fish'].includes(k)?brass:'#7dcfdf')}
  }else if(!seated){R(hero.x+(x<hero.x?-8:5),hero.y-16-3*Math.sin(p*Math.PI),4,4,'#d2a37a')}
  }
- if(h.lights)fx(22,77,64,'#ffbd6254');else R(0,0,320,192,'#070e2c46')
- if(h.fire){fx(257,44,46,'#fb862848');penumbra(257,55,45,29,'#f688323b')}
- if(h.lights)fx(141,86,46,'#f9b66533')
- souvenir();finish()
+ if(h.lights)fx(22,77,64,'#ffb05a43');else R(0,0,320,192,'#070e2c46')
+ if(h.fire){fx(257,44,46,'#fb862848');penumbra(257,55,45,29,'#ea7a2830')}
+ if(h.lights)fx(141,86,46,'#d9964824')
+ souvenir();midnight(h);finish()
  const metric=o=>o.k==='desk'?Math.hypot(Math.max(0,Math.abs(hero.x-160)-30),Math.max(0,Math.abs(hero.y-102)-14)):dist(hero,o)
  focus=items.filter(o=>metric(o)<(o.k==='desk'?15:o.soft?13:Math.max(22,o.w*.64))).sort((a,b)=>metric(a)-metric(b))[0]
  if(focus&&!seated){let y=focus.y-focus.z-6+Math.sin(now/280);R(focus.x-2,y,5,2,cream);dot(focus.x,y+2,cream)}

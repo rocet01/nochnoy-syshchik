@@ -10,7 +10,7 @@ function figure(a,dir,f,detective=false){
  g=ctx
  const left=['ul','dl','left'].includes(dir),side=['left','right'].includes(dir),rear=['up','ur','ul'].includes(dir),angle=dir.length===2
  const stride=[0,1,0,-1][f%4]||0,B=stride?-1:0
- const c=a.coat,d=sh(c,-.29),l=sh(c,.18),s=sh(c,-.48),p=a.pants||'#34303c',hand=a.skinD||'#ae7858'
+ const c=detective&&a.coat===COATS_SHOP.coat_trench?"#937450":a.coat,d=sh(c,-.29),l=sh(c,.12),s=sh(c,-.48),p=a.pants||'#34303c',hand=a.skinD||'#ae7858'
  if(left){ctx.translate(18,0);ctx.scale(-1,1)}
  for(let j of [-1,1]){
  let x=7+j*(side?1:2)+(angle||side?j*stride*2:0),y=j*stride===1&&!side?27:29
@@ -41,7 +41,7 @@ function figure(a,dir,f,detective=false){
  }else{
  if(left){ctx.translate(18,0);ctx.scale(-1,1)}
  ctx.translate(0,B)
- const hat=a.hat.c,hair=a.hair,x=side?2:+angle
+ const hat=sh(a.hat.c,-.22),hair=a.hair,x=side?2:+angle
  R(4,7,10,7,ink);R(5,8,8,5,hair)
  if(!rear){
  R(6+x,9,7-x,5,a.skin);R(6+x,9,7-x,1,hand);R(6+x,13,7-x,1,hand);R(7+x,14,5,1,'#5d392c');dot(9+x,13,'#84513d')
@@ -52,14 +52,20 @@ function figure(a,dir,f,detective=false){
  if(a.pipe){R(11,13,5,1,ink);R(15,12,2,2,'#673831')}
  }
  R(4,4,10,5,ink);R(5,3,8,2,ink);R(5,4,8,4,hat);R(6,4,3,1,sh(hat,.24));R(11,4,2,3,sh(hat,-.28))
- R(5,6,8,2,a.hat.b||ink);R(2,8,14,2,ink);R(3,8,12,1,sh(hat,.1));R(4,7,3,1,hat);dot(10,7,gold)
+ R(5,6,8,2,a.hat.b||ink);R(2,8,14,2,ink);R(3,8,12,1,sh(hat,.08));R(4,7,3,1,hat);dot(10,7,'#967951')
+ if(!rear){
+ R(6+x,10,7-x,1,'#201824a5');R(6+x,11,2,2,'#38232b80')
+ R(8+x,13,3,1,'#3c26275a');dot(10+x,12,'#e8b57e')
+ }
+ R(4,15,2,6,'#0a0e2044');R(5,22,8,2,'#14122433')
+ 
  }
  g=old;set[+detective]=cv;return cv
 }
 
 // Кот в масштабе кабинета. Лапы шагают попарно, хвост двигается отдельно.
 function tabby(s,x,y,flip,sleep,moving){
- let a=dyes[s.tone]||'#c48149',b=sh(a,-.32),c=sh(a,.22),w='#e6c79c'
+ let a=dyes[s.tone]||'#a96e42',b=sh(a,-.32),c=sh(a,.22),w='#c8b293'
  let t=now*.005,blink=now%3650<155
  g.save();g.translate(x,y);g.scale(flip?-1:1,1)
  if(sleep&&!moving){
