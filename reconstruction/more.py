@@ -70,3 +70,24 @@ patch("const tabs=[['hat','Шляпы']", "const tabs=[['kits','Наборы'],[
 patch("if(tab==='music')body=", "if(tab==='kits')body=NC.kitsPage();else if(tab==='music')body=")
 patch("paintShop(){document.", "paintShop(){NC.drawKits();document.")
 patch("return {floorDetail,", "return {kitsPage,drawKits,floorDetail,")
+# Единственная точка входа и возврата — кабинет.
+s=s[:s.index('const HERO={raf:')]+s[s.index('const UI={',s.index('const HERO={raf:')):]
+s=s[:s.index('  vMenu(){')]+s[s.index('  vScene(){'):]
+s=s.replace('HERO.stop();','').replace('HERO.resize()','').replace("menu:'vMenu',",'').replace("||'vMenu'","||'vHome'")
+s=s.replace("if(STATE.screen==='menu'){HERO.start($('hero'));MUSIC.setContext('menu')}","")
+s=s.replace("STATE.screen=STATE.backHome?'home':'menu'","STATE.screen='home'").replace("STATE.screen='menu'","STATE.screen='home'").replace("STATE.screen=wasB?'bonus':'menu'","STATE.screen='home'")
+s=s.replace("Выйти в меню (дело сохранится)","Вернуться в кабинет (дело сохранится)")
+patch('if(p.at>7){p.at=0;p.f=(p.f+1)%4}', 'if(p.at>3.5){p.at=0;p.f=1+p.f%8}')
+patch("NC.figure(p.app,p.dir,p.f,true)", "NC.figure(p.app,p.dir,p.f||(t%233<6?13:0),true)")
+patch("drawPortrait($('agentFace'),playerApp(),null)","drawPortrait($('agentFace'),{...playerApp(),detective:true,skin:'#d2a178',skinD:'#a16a50',eyeC:'#445459'},null)")
+patch('  /* 9. головной убор */',"""  if(a.detective){
+    P(14,15,20,4,'#3622354f');P(15,19,18,2,'#271d2b4f')
+    for(const x of [17,27]){
+      if(!a.glasses){P(x,20,5,2,'#402d2b');P(x,21,4,1,'#624338');P(x+1,22,2,2,'#151924');P(x+2,22,1,1,'#ad9e83');P(x,24,5,1,'#99654b')}
+    }
+    P(30,25,3,4,'#47263247');P(15,26,3,3,'#ffdd981c')
+    if(!a.beard&&!a.mustache){P(20,28,9,2,sk);P(21,29,6,1,'#704133');P(23,31,4,1,skD)}
+    if(!a.scarf)for(let j=0;j<11;j++){P(8+Math.floor(j*.8),37+j,4,1,cD);P(36-Math.floor(j*.8),37+j,4,1,cD)}
+    P(14,36,3,6,cL);P(31,36,3,6,cL)
+  }
+  /* 9. головной убор */""")

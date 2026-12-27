@@ -36,3 +36,29 @@
 .kitPage p,.kitView p{margin:6px 0}.kitPage h3,.kitView h2{color:#ebcd99;font:bold 21px Georgia,serif;margin:4px 0 9px}
 .kitView{font:15px/1.4 system-ui;color:#dfd2ba}.kitView button{margin-top:7px;font:600 15px system-ui;white-space:normal}
 @media(max-width:620px){.kitPage article{grid-template-columns:1fr;gap:6px}.kitPage canvas{max-width:348px}.kitPage .btn{width:100%}}
+:root{--night:#101623;--night2:#151c29;--night3:#212b3b;--edge:#404857;--amber:#d6a564;--amber2:#ebc58b;--dim:#abb2bd}
+.mbox:not(.file),.page .item,.page .panel,.page .track{border-radius:3px;border:1px solid #434550;background:#151c29;box-shadow:0 6px 24px #06070c42}
+.mbox:not(.file) .btn,.page .btn{box-shadow:none;border:1px solid #414957;border-radius:3px}
+.mbox:not(.file) .btn.primary,.page .btn.primary{background:#d8ad72;border-color:#e9be81;color:#251d1b}
+.mbox:not(.file) .btn:hover,.page .btn:hover{border-color:#b3976c}
+.bookHead,.papers button{display:flex;align-items:center;justify-content:space-between}
+.bookHead{margin-bottom:12px}.bookHead h2{margin:0;font:700 27px Georgia,serif}
+.papers button{width:100%;text-align:left;gap:18px;background:transparent;border-top:1px solid #343947;color:#e8dac2;padding:12px 7px}
+.papers button:hover,.papers button:focus-visible{background:#222b3a}
+.papers b{font:600 17px system-ui}
+#modal .papers small{display:block;color:#a6afbe;font:14px system-ui;letter-spacing:0}
+.papers em{margin-left:auto;font:24px Georgia;color:#c1a278}
+.papers i{display:block;position:relative;background:#b28e5b;box-shadow:inset 0 2px #daba87,0 -3px #e0d4bb,0 -5px #866747;width:30px;height:19px;flex:none}
+.papers i:before,.papers i:after{content:"";position:absolute;background:#866747;width:13px;height:4px;left:0;top:-8px}
+.papers i:after{top:6px;left:4px;background:#e3d7be;height:3px;width:12px}
+.papers [data-act=bonus] i{background:#74505a}.papers [data-act=daily] i{background:#4a7069}.papers [data-act=quick] i{background:#526282}
+.personal{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.mbox.friends .petTiles button{border-radius:2px;background:#1c2431;border-color:#343c47;color:#d9d2c5}
+.mbox.friends .petTiles button.picked,.mbox.friends .petTiles button:hover{background:#352e2c;border-color:#b99565}
+.mbox.friends .ncTop>div:first-child{display:block}
+.mbox.friends .ncTop>div:first-child h2{margin:4px 0}
+.ncFrame canvas,.petTiles canvas,.item canvas{image-rendering:pixelated}
+.ncGrid>div:last-child>.ncTop:first-child .btn{border:none;background:transparent;color:#c0c7d2}
+.ncGrid>div:last-child>.ncTop:first-child .primary{background:#3c3431;color:#efd2a4;box-shadow:inset 0 -2px #c79b5a}
+@media(max-width:540px){.mbox.friends>.ncTop{justify-content:center;text-align:center}.mbox.friends .ncTop>div:first-child h2{font-size:20px}.friends .ncGrid>div:first-child{text-align:center}.petTiles span{font-size:10px}}
+.agentStamp{display:flex;align-items:center;gap:18px;margin:0 0 16px}.agentStamp canvas{width:96px;height:96px;flex:none;border:1px solid #947452;image-rendering:pixelated}.agentStamp p{margin:0}

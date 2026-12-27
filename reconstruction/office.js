@@ -9,7 +9,7 @@ function objects(){
  let [w,z]=({desk:[60,38],lamp:[16,35],sofa:[49,28],bookshelf:[40,47],shelf:[44,47],wardrobe:[34,47],clock:[19,44],fireplace:[50,47]})[type]||[18,31]
  add(k,x,y,w,z,title,()=>furnitureArt(type,x,y))}
  furniture('archive','bookshelf',29,54,'Архив')
- if(residents().includes(5))add('fish',75,54,46,40,'Покормить рыбок',()=>tankArt(75,54,style(5)),false,{i:5})
+ if(residents().includes(5))add('fish',75,54,46,40,mealStatus(5,'fish')||'Покормить рыбок',()=>tankArt(75,54,style(5)),false,{i:5})
  else furniture('bonus','shelf',72,54,'Бонусные дела')
  furniture('board','clock',222,54,'Рекорды')
  furniture('fire','fireplace',257,54,h.fire?'Потушить камин':'Зажечь камин')
@@ -23,7 +23,7 @@ function objects(){
  box(216,144,40,20,brown);R(217,147,38,2,brass);for(let j=0;j<6;j++){box(219+6*j,151,5,10,['#5d3643','#3c5759','#8c6546'][j%3]);dot(221+6*j,153,cream)}
  box(225,137,14,8,'#c6a370');R(228,139,7,1,brown);R(228,141,5,1,brown)
  })
- add('door',160,181,40,18,'Выйти в меню',()=>{
+ add('door',160,181,40,18,'Выбрать дело',()=>{
  let u=I(clamp(1-Math.hypot(hero.x-160,hero.y-170)/31,0,1)*14)
  g.save();g.translate(9,0)
  R(130,166,42,20,ink);R(132,168,38,16,'#211924')
@@ -57,17 +57,28 @@ function tap(x,y){
  if(o&&o.k==='desk'){
  let side=[{x:160,y:84},{x:124,y:103},{x:196,y:103},{x:160,y:122}].sort((a,b)=>dist(hero,a)-dist(hero,b))[0]
  route=plot(hero,side.x,side.y)
- }else route=plot(hero,o?o.x:x,o?o.y+7:y)
+ }else if(o?.k==='bath')route=plot(hero,25,144)
+ else route=plot(hero,o?o.x:x,o?o.y+7:y)
 }
 function use(o){
  if(seated){seated=false;return}
  if(!o||ADS.busy)return
- let h=cfg(),k=o.k;face='up';anim={x:o.x,y:o.y,k,start:now};SFX.click()
+ if(o.k==='bath'){
+ if(active().some(i=>friend(i).bath))return UI.toast('Ванночка занята')
+ if(active().length===1)return startBath(o.i)
+ return UI.modal('<h2>Кого искупать?</h2><div class="personal">'+active().map(i=>bt(esc(tag(i)),'bathe-'+i)).join('')+'</div>')
+ }
+ if(o.i!=null&&friend(o.i).bath)return UI.toast('Купание ещё идёт')
+ if(['feed','water','fish'].includes(o.k)){
+ let reason=mealStatus(o.i,o.k)
+ if(reason){UI.toast(tag(o.i)+' · '+reason);return}
+ }else if(['pet','bath'].includes(o.k)&&friend(o.i).meal)return UI.toast('Пусть закончит у миски')
+ let h=cfg(),k=o.k;face=dir8(o.x-hero.x,o.y-hero.y)||face;anim={x:o.x,y:o.y,k,start:now};SFX.click()
  if(['archive','shop','bonus','board','bonus2'].includes(k)){STATE.screen=k==='bonus2'?'bonus':k;UI.render();return}
  if(k==='album')return album()
- if(k==='door')return exit()
+ if(k==='door')return caseFiles()
  if(k==='egg')return eggList()
- if(k==='desk')return UI.modal('<h2>На столе</h2>'+(STATE.case&&!STATE.solved?'<button class="btn primary block" data-nc="resume">Продолжить дело</button>':'')+'<div class="ncList"><button class="btn primary" data-act="newcase">Новое дело</button><button class="btn" data-act="bonus">Бонусные дела</button><button class="btn" data-nc="daily">Дело дня</button><button class="btn" data-act="tutcase">Учебное дело</button>'+bt('Назад','back')+'</div>')
+ if(k==='desk')return caseFiles()
  if(k==='sit')seated=true
  if(k==='radio')return radio()
  if(k==='lamp')h.lights=!h.lights
@@ -81,9 +92,9 @@ function update(dt){
  let dx=j?j.x:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=j?j.y:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),speed=(ENG.sprint||keys.shift?120:82)*dt
  if(dx||dy){route=[];pending=null;seated=false}
  else if(route.length){let p=route.at(-1);dx=p.x-hero.x;dy=p.y-hero.y;let n=Math.hypot(dx,dy);if(n<=speed){speed=n;route.pop()}}
- else if(pending){let o=pending;pending=null;if(o.k==='desk'||dist(hero,o)<33)use(o);return}
+ else if(pending){let o=pending;pending=null;walking=false;frame=0;if(o.k==='desk'||dist(hero,o)<33)use(o);return}
  walking=!!(dx||dy)
- if(walking){let n=Math.hypot(dx,dy);dx*=speed/n;dy*=speed/n;face=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';if(free(hero.x+dx,hero.y))hero.x+=dx;if(free(hero.x,hero.y+dy))hero.y+=dy;frame=I(now/120)%4}else frame=0
+ if(walking){let sx=hero.x,sy=hero.y,n=Math.hypot(dx,dy);dx*=speed/n;dy*=speed/n;face=dir8(dx,dy)||face;if(free(hero.x+dx,hero.y))hero.x+=dx;if(free(hero.x,hero.y+dy))hero.y+=dy;dx=hero.x-sx;dy=hero.y-sy;let moved=Math.hypot(dx,dy);walking=moved>0;hero.gait=((hero.gait||0)+moved)%40;frame=1+Math.floor(hero.gait/5)}else{frame=0;hero.gait=0}
  simulation(dt,dt?dx/dt:0,dt?dy/dt:0)
 }
 function draw(){
@@ -94,8 +105,8 @@ function draw(){
  penumbra(o.x,o.y,o.w*.62,4,'#0c0916cc')
  }
  let player={y:seated?106:hero.y,draw(){
- let im=figure(playerApp(),seated?'down':face,frame,true)
- if(seated){g.drawImage(im,0,0,18,24,50,72,18,23);for(let x of [54,60]){R(x,95,4,3,'#332936');R(x,98,4,2,edge);R(x+1,98,2,1,'#61505a')}}
+ let im=figure(playerApp(),seated?"down":face,seated?9:walking?frame:anim&&now-anim.start<930?9+Math.ceil(3*Math.sin(Math.PI*(now-anim.start)/930)):now%4100<115?13:0,true)
+ if(seated){g.drawImage(im,50,72)}
  else{penumbra(hero.x,hero.y,7,2,'#1009169e');g.drawImage(im,I(hero.x)-9,I(hero.y)-29)}
  }}
  for(let o of [...items,player].sort((a,b)=>a.y-b.y))o.draw()
@@ -106,7 +117,7 @@ function draw(){
  let end=k==='plant'?y-9:k==='fish'?y-26:y-4
  if(k==='water'||k==='plant'){box(x-12,end-13,8,6,'#507281');R(x-5,end-12,5,2,'#799396')}
  for(let j=0;j<6;j++){let t=(p*3+j*.17)%1;R(x-1+t*2,end-10+10*t,1,2,['feed','fish'].includes(k)?brass:'#7dcfdf')}
- }else if(!seated){R(hero.x+(x<hero.x?-8:5),hero.y-16-3*Math.sin(p*Math.PI),4,4,'#d2a37a')}
+ }
  }
  if(h.lights)fx(22,77,64,'#ffb05a43');else R(0,0,320,192,'#070e2c46')
  if(h.fire){fx(257,44,46,'#fb862848');penumbra(257,55,45,29,'#ea7a2830')}
@@ -141,19 +152,27 @@ function start(){
  }step(last)
 }
 function home(){
- return '<div class="scene ncRoom"><canvas id="cv"></canvas><div class="hud-top">'+bt('‹ Меню','exit')+'<div class="pill">Кабинет · '+hCoin()+'</div></div><div class="hud-bottom"><div class="hb-left">'+bt('Дела','cases')+bt('Питомцы','friends')+'</div><div class="keys">WASD · ходить　 E · действие　 Esc · меню</div><div class="joywrap"><button class="run" id="run">БЕГ</button><div class="joy" id="joy"><div class="joy-base"></div><div class="joy-knob" id="knob"></div></div></div><button class="btn primary act" data-nc="act" id="homeAct" hidden></button></div>'
+ return '<div class="scene ncRoom"><canvas id="cv"></canvas><div class="hud-top">'+bt('Сыщик','exit')+'<div class="pill">Кабинет · '+hCoin()+'</div></div><div class="hud-bottom"><div class="hb-left">'+bt('Дела','cases')+bt('Питомцы','friends')+'</div><div class="keys">WASD · ходить　 E · действие　 Esc · сыщик</div><div class="joywrap"><button class="run" id="run">БЕГ</button><div class="joy" id="joy"><div class="joy-base"></div><div class="joy-knob" id="knob"></div></div></div><button class="btn primary act" data-nc="act" id="homeAct" hidden></button></div>'
 }
 function open(){UI.closeModal(true);STATE.screen='home';UI.render()}
 function act(){route=[];pending=null;use(focus)}
-function exit(){STATE.screen='menu';UI.render()}
+function exit(){
+ const stats=rankOf(SAVE.solved||0)+' · Раскрыто дел '+(SAVE.solved||0)+' · Очки '+(SAVE.score||0)
+ 
+ UI.modal('<div class="bookHead"><h2>Сыщик</h2>'+bt('Назад','back')+'</div><div class="agentStamp"><canvas width="48" height="48" id="agentFace"></canvas><p>'+stats+'</p></div><div class="personal">'+['shop','ach','board','archive','settings','tutmenu'].map((a,i)=>'<button class="btn" data-act="'+a+'">'+['Гардероб','Награды','Рекорды','Архив','Настройки','Обучение'][i]+'</button>').join('')+'</div>',{cls:'personalFile'})
+ drawPortrait($('agentFace'),playerApp(),null)
+}
+document.addEventListener('click',e=>{if(e.target.closest('.personal [data-act]'))UI.closeModal(true)},true)
+
 document.addEventListener('click',e=>{
  let k=e.target.closest('[data-nc]')?.dataset.nc;if(!k)return;unlockAudio()
+ if(k.startsWith('bathe-')){UI.closeModal(true);return startBath(+k.slice(6))}
  if(k==='home')return open()
  if(k==='toggle'||k.startsWith('track-')){
  SAVE.settings.music=k==='toggle'?!SAVE.settings.music:true
  if(k.startsWith('track-'))MUSIC.setTrack(k.slice(6))
  SAVE.settings.music?MUSIC.start():MUSIC.stop();saveNow();return radio()}
- if(k==='resume'){UI.closeModal(true);STATE.screen='scene';UI.render();return}
+ if(k==='resume'){UI.closeModal(true);if(ENG.player)ENG.player.app=playerApp();STATE.screen='scene';UI.render();return}
  if(k==='exit')return exit()
  if(k==='act')return act()
  if(k==='friends')return album()
@@ -163,3 +182,13 @@ document.addEventListener('click',e=>{
  if(k==="short"||k==="long")return
  choose(k)
 })
+function caseFiles(){
+ const opts=[
+ ['newcase','Новое дело','Выбрать сложность'],
+ ['quick','Быстрое дело','На пять минут'],
+ ['daily','Дело дня',SAVE.lastDaily===todayKey()?'Раскрыто сегодня':'Двойная награда'],
+ ['bonus','Бонусные дела','Книги, фильмы, игры и сериалы'],
+ ['tutcase','Учебное дело','Пройти с наставником']]
+ if(STATE.case&&!STATE.solved)opts.unshift(['resume','Продолжить дело','№ '+STATE.case.num+' · '+esc(STATE.case.loc.name)])
+ UI.modal('<div class="bookHead"><h2>Дела</h2>'+bt('Назад','back')+'</div><div class="papers">'+opts.map(([k,n,note])=>'<button data-'+(k==='resume'?'nc':'act')+'="'+k+'"><i></i><span><b>'+n+'</b><small>'+note+'</small></span><em>›</em></button>').join('')+'</div>',{cls:'personalFile'})
+}

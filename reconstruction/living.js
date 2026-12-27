@@ -55,10 +55,10 @@ function scatter(a,dt,x,y,dx,dy){
  a.vx*=drag;a.vy*=drag;if(speed<1)a.vx=a.vy=0
 }
 function bowl(x,y,i,drink){
- let a=friend(i),wet=drink&&a.water>now,fed=!drink&&a.food>now
+ let m=friend(i).meal,wet=drink&&m?.kind==='water',fed=!drink&&m?.kind==='feed'
  R(x-5,y-4,10,3,edge);R(x-4,y-2,8,3,edge);R(x-4,y-3,8,2,drink?'#577795':'#a05842');R(x-3,y-1,6,1,drink?'#45617a':'#813f35')
  R(x-3,y-3,6,1,wet?'#88bcd0':fed?'#cd9452':'#342934')
- if(fed)for(let n=0;n<3;n++)R(x-3+2*n,y-4-n%2,2,2,['#c67c48','#aa4c38','#ec8634','#b24634','#71ae5f','#e8bf70','#8c4960'][i]||'#c89960')
+ if(fed)for(let n=0;n<(m.phase==="walk"?3:Math.ceil((m.until-now)/650));n++)R(x-3+2*n,y-4-n%2,2,2,['#c67c48','#aa4c38','#ec8634','#b24634','#71ae5f','#e8bf70','#8c4960'][i]||'#c89960')
 }
 function placePets(add){
  if(dirty())for(let a of scraps)add('scrap',a.x,a.y,7,6,'Пнуть',()=>toy(a.name,a.x,a.y,Math.floor(a.roll)%4),true,{a})
@@ -71,16 +71,19 @@ function placePets(add){
  },true,{a:t})
  for(let [j,i] of active().entries()){
  let a=friend(i),x=75+j*29
- for(let n=0;n<2;n++)add(n?'water':'feed',x+n*12,157,10,6,(n?'Вода':food[i])+' · '+tag(i),()=>bowl(x+n*12,157,i,n),true,{i})
- add('pet',a.x,a.y,15,17,'Погладить · '+tag(i),()=>{
+ for(let n=0;n<2;n++)add(n?'water':'feed',x+n*12,157,10,6,(mealStatus(i,n?'water':'feed')||(n?'Вода':food[i]))+' · '+tag(i),()=>bowl(x+n*12,157,i,n),true,{i})
+ add('pet',a.x,a.bath&&a.bath.phase!=='walk'?134:a.y,15,17,'Погладить · '+tag(i),()=>{
  let x=I(a.x),y=I(a.y),step=a.path.length>0,hover=i===14?I(2*Math.sin(now*.005))-4:0
- R(x-4,y-1,9,2,'#100e1955');if(i===0)tabby(style(i),x,y,a.left,a.nap,step);else animal(i,style(i),x,y+hover+(step&&i!==4?I(Math.sin(now*.018)):0),a.left,a.nap)
- if(a.task==='bath'&&a.end>now&&Math.abs(x-25)<8&&y<134){R(14,126,21,4,'#788c91');R(13,124,24,2,'#d0c9b1');for(let m=0;m<5;m++)R(16+4*m,122-(now/130+m*3)%7,2,2,'#c4def2')}
+ const washing=a.bath&&a.bath.phase!=='walk'
+ if(washing){hover=0;g.save();if(a.bath.phase==='wash'||(x<34&&y>122)){g.beginPath();g.rect(10,82,34,41);g.clip()}}
+ if(a.meal?.phase==='eat')y+=1+I(Math.sin(now*.017))
+ penumbra(x,y,7,2,'#050712aa');if(i===0)tabby(style(i),x,y,a.left,a.nap,step);else animal(i,style(i),x,y+hover+(step&&i!==4?I(Math.sin(now*.018)):0),a.left,a.nap)
+ if(washing){g.restore();splash(a)}
  if(now<a.heart)drawHeart(x-2,y-23+hover);else if(a.nap){g.fillStyle=cream;g.font='7px monospace';g.fillText('z',x+6,y-15)}
  },true,{i})
  }
  let b=active().slice().sort((a,b)=>dist(friend(a),hero)-dist(friend(b),hero))[0]
- add('bath',25,131,24,14,'Искупать · '+tag(b),()=>{bathArt()},true,{i:b})
+ add('bath',25,131,24,14,active().some(id=>friend(id).bath)?'Ванночка занята':active().length>1?'Искупать питомца':'Искупать · '+tag(b),()=>{bathArt()},true,{i:b})
 }
 function care(o){
  let k=o.k
@@ -91,9 +94,14 @@ function care(o){
  }
  let ids=k==='play'?active():[o.i]
  for(let i of ids){
- let a=friend(i);a.task=k;a.end=now+(i===4?17000:6500);a.next=0;a.nap=false;a.toy=o.a
- if(k==='feed')a.food=a.end
- if(k==='water')a.water=a.end
+ let a=friend(i)
+ if(a.meal||a.bath)continue
+ if(['feed','water','fish'].includes(k)){
+ a.path=[];a.task='';a.end=0;a.nap=false
+ a.meal={kind:k,phase:i===5?'eat':'walk',until:now+1600,deadline:now+35000}
+ continue
+ }
+ a.task=k;a.end=now+(i===4?17000:6500);a.next=0;a.nap=false;a.toy=o.a
  if(k==='pet'){a.heart=now+1700;a.path=[]}
  bond(i,k)
  }
@@ -101,10 +109,13 @@ function care(o){
 function simulation(dt,dx,dy){
  if(dirty())for(let a of scraps)scatter(a,dt,hero.x,hero.y,dx,dy)
  if(active().length)for(let a of toys){scatter(a,dt,hero.x,hero.y,dx,dy);if(a.name==='yarn')followThread(a)}
+ if(residents().includes(5))approachBowl(5,0,friend(5))
  for(let [j,i] of active().entries()){
  let a=friend(i)
- if(now>a.next){
- let x=75+j*29,target=now<a.end?({water:[x+12,151],feed:[x,151],bath:[25,127],play:[a.toy?.x+j*7,a.toy?.y],pet:[a.x,a.y]})[a.task]:null
+ if(a.bath&&bathe(a,i,dt))continue
+ if(a.meal)approachBowl(i,j,a)
+ if(!a.bath&&!a.meal&&now>a.next){
+ let target=now<a.end?({play:[a.toy?.x+j*7,a.toy?.y],pet:[a.x,a.y]})[a.task]:null
  a.nap=!target&&(now+i*3307)%25500>21000
  let dest=target||(a.nap?[48+j*21,117]:[90+Math.random()*135,73+Math.random()*68])
  a.path=plot(a,...dest);a.next=now+(target?600:i===4?7300:3400)
@@ -132,4 +143,82 @@ function threadArt(t){
  if(!t.thread)return
  for(let a of t.thread)dot(a.x,a.y+1,'#15132380')
  for(let a of t.thread)dot(a.x,a.y,'#639597')
+}
+
+// Одна порция на питомца. Таймер сытости начинается с последнего кусочка.
+function mealStatus(i,k){
+ const a=friend(i)
+ if(a.meal)return a.meal.phase==='walk'?'Идёт к миске':a.meal.kind==='water'?'Пьёт':'Ест'
+ if((cfg().nextMeal?.[i+'-'+k]||0)>Date.now())return k==='water'?'Вода пока не нужна':i===5?'Рыбки сыты':'Уже сыт'
+ return ''
+}
+function finishMeal(i,a,j){
+ let k=a.meal.kind
+ ;(cfg().nextMeal??={})[i+'-'+k]=Date.now()+(k==='water'?300000:600000)
+ a.meal=null;a.task='';a.end=0;a.heart=now+1050
+ a.path=i===5?[]:plot(a,84+j*35,125)
+ a.next=now+(i===4?4400:1950)
+ bond(i,k);saveNow()
+}
+function approachBowl(i,j,a){
+ const m=a.meal
+ if(!m)return
+ if(m.phase==='eat'){
+ if(now>=m.until)finishMeal(i,a,j)
+ return
+ }
+ const x=75+j*29+(m.kind==='water'?12:0)
+ if(Math.hypot(a.x-x,a.y-152)<4){
+ a.path=[];a.left=false;m.phase='eat';m.until=now+1900
+ }else if(now>=m.deadline){
+ a.meal=null;a.path=[];a.next=0
+ }else if(!a.path.length||m.x!==x){
+ a.path=plot(a,x,152);m.x=x
+ }
+}
+function startBath(i){
+ if(!active().includes(i)||active().some(id=>friend(id).bath))return
+ const a=friend(i)
+ if(a.meal)return UI.toast('Пусть закончит у миски')
+ a.task='';a.end=0;a.nap=false;a.heart=0
+ a.path=plot(a,44,128)
+ a.bath={phase:'walk',elapsed:0}
+}
+function bathe(a,i,dt){
+ const b=a.bath
+ if(b.phase==='walk'){
+ if(a.path.length)return false
+ if(dist(a,{x:44,y:128})>4){a.path=plot(a,44,128);return true}
+ b.phase='enter';b.from=a.x
+ }
+ b.elapsed+=dt
+ const t=b.elapsed,slow=i===4,hop=slow?1.4:.58,arc=slow?6:13
+ if(t<hop){
+ let p=t/hop;a.x=b.from+(24-b.from)*p;a.y=128-1*p-arc*4*p*(1-p);a.left=true
+ }else if(t<hop+3.1){
+ b.phase='wash';a.x=24+Math.sin(t*4);a.y=127+Math.sin(t*7)*1.6;a.left=false
+ }else if(t<2*hop+3.1){
+ b.phase='leave';let p=(t-hop-3.1)/hop;a.x=24+21*p;a.y=127+6*p-arc*4*p*(1-p)
+ }else if(t<2*hop+4.2){
+ b.phase='shake';a.x=45+Math.sin(t*34)*(slow?.3:1.6);a.y=133
+ }else{
+ a.bath=null;a.heart=now+1000;a.next=now+2300;a.path=plot(a,65,124);bond(i,'bath')
+ }
+ return true
+}
+function splash(a){
+ const b=a.bath,t=b.elapsed,inside=b.phase==='wash'
+ if(inside){
+ for(let j=0;j<8;j++){
+ let y=122+Math.sin(j+t*7)*.8
+ R(16+j*2,y,2,2,j%2?'#84aeb6':'#668c9c')
+ if(j%3)R(16+j*2,y-1,2,1,'#d4dfda')
+ }
+ R(14,124,22,1,'#bfbeb1')
+ }
+ if(inside||b.phase==='shake')for(let j=0;j<10;j++){
+ let u=(t*1.85+j*.37)%1,d=j%2?1:-1
+ let x=a.x+d*(4+u*(inside?9:13)),y=(inside?121:127)-Math.sin(u*Math.PI)*(4+j%5)+u*4
+ R(x,y,1,j%3?1:2,'#a5cbdc')
+ }
 }

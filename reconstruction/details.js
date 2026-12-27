@@ -24,7 +24,7 @@ function finish(){
  dark.addColorStop(0,'#10112900');dark.addColorStop(1,'#07091665');R(0,0,320,192,dark)
  let h=cfg()
  if(h.fire)for(let k=0;k<7;k++){let p=(now/47+k*3)%17;dot(247+k*3+Math.sin(p/3),48-p*1.4,'#ffc478ae')}
- if(residents().includes(5)&&friend(5).end>now)drawHeart(73,10)
+ if(residents().includes(5)&&friend(5).heart>now)drawHeart(73,10)
 }
 function buttons(){
  const cash=document.querySelector('.ncRoom .pill')

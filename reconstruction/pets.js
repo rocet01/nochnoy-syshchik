@@ -12,7 +12,7 @@ cream='#ffe5ac',edge='#161521',brown='#694139',brass='#ce9961';
 let g,now=0,ix=0,tab=0,draft={},heart=0,locked=false;
 const I=Math.round,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(I(x),I(y),I(w),I(h))},box=(x,y,w,h,c)=>{R(x,y,w,h,edge);R(x+1,y+1,w-2,h-2,c)},dot=(x,y,c)=>R(x,y,1,1,c);
 function animal(i,s,x,y,flip=false,nap=false){
- if(i<0)return;g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1);
+ if(i<0)return;if(i===0)return tabby(s,x,y,flip,nap,false);g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1);
  const a=dyes[s.tone]||colors[i],b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick)),blink=nap||now%3600<115;
  function eye(x,y){R(x,y,2,blink?1:2,edge);if(!blink)dot(x,y,'#b6986b')}
  if(i===5){
@@ -65,17 +65,17 @@ function tankArt(x,y,s){
  animal(5,s,x,y-16)
 }
 function portrait(){
- let cv=$('friendPic');if(!cv)return;paintCards();g=cv.getContext('2d');R(0,0,144,94,'#30252c');city(10,1,124,56)
- R(0,60,144,35,'#4c3536');
- box(104,5,10,10,'#dac495');R(107,4,8,8,'#223453')
- for(let n=0;n<4;n++)R(14+6*n,20,1,2,cream)
- R(15,44,12,2,brass);R(17,37,8,7,'#c08042');R(20,45,2,14,brass);fx(21,44,27,'#ffd27464')
- for(let j=61;j<95;j+=8)R(0,j,144,1,'#37252b')
- box(12,65,120,23,'#803c37');R(16,68,112,17,brass);R(17,69,110,15,'#663333')
- for(let k=0;k<12;k++)R(19+k*9,83,2,1,brass)
- R(112,75,11,2,edge);R(115,73,7,2,cream);R(114,72,5,1,cream)
- g.save();if(ix===5){g.scale(2,2);tankArt(36,43,draft)}else{g.translate(72,79-(heart>now?3:0));g.scale(2.65,2.65);animal(ix,draft,0,0)}g.restore()
- if(heart>now)drawHeart(89,22+I((heart-now)/100))
+ let cv=$('friendPic');if(!cv)return;paintCards();g=cv.getContext('2d');g.imageSmoothingEnabled=false
+ R(0,0,144,94,'#211921')
+ g.save();g.translate(-83,0);skyline();g.restore()
+ for(let y=50;y<94;y+=6){R(0,y,144,5,'#332932');R(0,y,144,1,'#45343a')}
+ g.save();g.translate(1,0);furnitureArt('lamp',20,60);g.restore()
+ penumbra(21,35,37,39,'#f2ac5052')
+ panel(16,64,112,23,ink,'#916349','#40232b')
+ for(let k=0;k<13;k++)for(let y of [67,83])R(21+k*8,y,3,1,'#906849')
+ penumbra(74,78,33,5,'#0a0612cf')
+ g.save();if(ix===5){g.scale(2,2);tankArt(36,43,draft)}else{g.translate(72,78-(heart>now?3:0)-(ix===14?9:0));g.scale(3,3);animal(ix,draft,0,0)}g.restore()
+  if(heart>now)drawHeart(89,22+I((heart-now)/100))
 }
 function drawHeart(x,y){R(x,y,5,2,'#ef8976');R(x+1,y+2,3,1,'#ef8976');dot(x+2,y+3,'#ef8976');dot(x+2,y,edge)}
 function bond(i,kind){

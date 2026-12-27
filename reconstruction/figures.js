@@ -1,6 +1,7 @@
 // Общий силуэт для улицы, кабинета и примерочной.
 const frames=new WeakMap()
 function figure(a,dir,f,detective=false){
+ if(detective)return investigator(a,dir,f)
  const base=CHAR.frame(a,dir,f)
  if(a.visor||a.anim||a.block||a.parrot||a.cane||a.tracksuit||a.lbeard||!a.coat)return base
  let set=frames.get(base)
@@ -36,30 +37,7 @@ function figure(a,dir,f,detective=false){
  R(5,14,8,2,d);R(5,14,7,1,l)
  if(a.scarf){R(5,13,8,2,'#8e3435');R(6,15,2,4,'#73343c')}
  ctx.resetTransform()
- if(!detective||a.hat?.k!=='fedora'){
  ctx.drawImage(base,0,0,18,15+B,0,0,18,15+B)
- }else{
- if(left){ctx.translate(18,0);ctx.scale(-1,1)}
- ctx.translate(0,B)
- const hat=sh(a.hat.c,-.22),hair=a.hair,x=side?2:+angle
- R(4,7,10,7,ink);R(5,8,8,5,hair)
- if(!rear){
- R(6+x,9,7-x,5,a.skin);R(6+x,9,7-x,1,hand);R(6+x,13,7-x,1,hand);R(7+x,14,5,1,'#5d392c');dot(9+x,13,'#84513d')
- R(5+x,11,1,2,hand);R(7+x,10,1,2,ink);dot(9+x,11,hand)
- if(!side)R(11+x,10,1,2,ink);else R(13,11,1,2,a.skin)
- if(a.glasses){R(6+x,10,7-x,1,ink);R(6+x,11,3,1,'#4c4956');dot(7+x,11,ivory)}
- if(a.beard||a.mustache)R(7+x,12,5,a.beard?2:1,hair)
- if(a.pipe){R(11,13,5,1,ink);R(15,12,2,2,'#673831')}
- }
- R(4,4,10,5,ink);R(5,3,8,2,ink);R(5,4,8,4,hat);R(6,4,3,1,sh(hat,.24));R(11,4,2,3,sh(hat,-.28))
- R(5,6,8,2,a.hat.b||ink);R(2,8,14,2,ink);R(3,8,12,1,sh(hat,.08));R(4,7,3,1,hat);dot(10,7,'#967951')
- if(!rear){
- R(6+x,10,7-x,1,'#201824a5');R(6+x,11,2,2,'#38232b80')
- R(8+x,13,3,1,'#3c26275a');dot(10+x,12,'#e8b57e')
- }
- R(4,15,2,6,'#0a0e2044');R(5,22,8,2,'#14122433')
- 
- }
  g=old;set[+detective]=cv;return cv
 }
 
