@@ -102,7 +102,7 @@ function furnitureArt(type,x,y,scene=null){
  }else if(type==='clock'){
  panel(-7,-33,14,32,ink,'#715348','#412c30');panel(-5,-27,10,23,'#966344','#261b20','#161421')
  R(-8,-4,16,4,'#553931');R(-7,-4,14,1,'#856346')
- if(!scene){R(-1,-27,1,18,brass);let t=I(Math.sin(now*.003)*2);R(-2+t,-12,5,6,'#b68952');R(-1+t,-11,2,4,'#e3b771')}
+ if(!scene){let t=I(Math.sin(now*.003)*2);for(let n=0;n<18;n++)dot(t*n/18,-27+n,brass);R(-2+t,-12,5,6,'#b68952');R(-1+t,-11,2,4,'#e3b771')}
  panel(-9,-43,18,16,ink,'#75554a','#422f34')
  for(let k=-5;k<6;k++){let w=I(Math.sqrt(32-k*k));R(-w,-35+k,2*w,1,'#cab698')}
  for(let j=0;j<12;j++)dot(Math.sin(j*Math.PI/6)*4.5,-35+Math.cos(j*Math.PI/6)*4.5,'#734d39');R(0,-39,1,5,'#473637');R(-2,-35,3,1,'#473637');R(-10,-44,20,2,'#684635')
@@ -262,7 +262,9 @@ function fern(h){
  for(let j=0;j<7+h.plant;j++){
  let u=(j%2?1:-1)*(3+j%7),v=-12-I(j*1.4)
  for(let k=0;k<9;k++)dot(u*k/9,-11+(v+11)*k/9,'#61724a')
- g.save();g.translate(u,v);g.scale(u<0?-1:1,1)
+ const wet=anim?.k==='plant'&&now-anim.start<1850
+ g.save();g.translate(u+(wet?I(Math.sin(now*.016+j)):0),v);g.scale(u<0?-1:1,1)
+ if(j>=7){R(0,-5,3,3,'#a45150');dot(1,-4,gold)}
  for(let k=0;k<6;k++){
  let y=I((k-2)*(k-2)/3)
  R(k-2,y-3,1,5,'#17282a');R(k-2,y-3,1,3,j%2?'#3e644d':'#355541');dot(k-2,y-3,'#617e57')

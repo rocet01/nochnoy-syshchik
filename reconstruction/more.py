@@ -5,7 +5,6 @@ patch('outline(cv,OL);this.cache.set(key,cv);return cv},\n  /* кадр',"""outl
 patch("if(c.side?.done&&['ideal','solved'].includes(tier))SAVE.noirHome.stamps", "if(c.side?.done&&['ideal','solved'].includes(tier))(SAVE.noirHome??={stamps:{}}).stamps")
 patch('function attach(c){','function attach(c){cfg();')
 patch('function home(){','function home(){cfg();')
-patch("STATE.screen=k==='bonus2'?", "STATE.backHome=true;STATE.screen=k==='bonus2'?")
 patch("case 'menu':STATE.screen='menu';UI.render();break;", "case 'menu':STATE.screen=STATE.backHome?'home':'menu';STATE.backHome=false;UI.render();break;")
 patch('async function startCase(diff,mode,locId){','async function startCase(diff,mode,locId){STATE.backHome=false;')
 patch('  const fresh=clone(DEFAULT_SAVE);\n  const raw=lsGet(SAVE_KEY);',"""  const fresh=clone(DEFAULT_SAVE);

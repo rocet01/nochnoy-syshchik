@@ -5,8 +5,9 @@ const missions=[
  ['Портовый шифр','Передайте в порт два фрагмента записки.','Бирка','Манифест','Передатчик','· − −'],
  ['Запертая дверь','Найдите две насечки и настройте механизм замка.','Запонка','Сломанный ключ','Сейф','· − ·']]
 function eggList(){
- UI.modal('<small>КОЛЛЕКЦИЯ　 /　 '+Object.keys(cfg().stamps).filter(k=>k.startsWith('egg:')).length+' ИЗ 5</small><h2>Дела-пасхалки</h2>'+STORIES.map((s,j)=>'<button class="btn ncEgg" data-nc="egg-'+s.id+'"><canvas width="42" height="42" id="egg'+j+'"></canvas><span>'+s.name+(cfg().stamps['egg:'+s.id]?' ✓':'')+'<small>'+missions[j][0]+' · ×'+s.mult+'</small></span></button>').join('')+bt('Назад','back'))
- STORIES.forEach((s,j)=>{let z=$('egg'+j).getContext('2d');z.imageSmoothingEnabled=false;let im=SPR.get(['clock','desk','dining','lamp','safe'][j],{v:j},pal);let k=38/Math.max(im.width,im.height);z.drawImage(im,21-im.width*k/2,21-im.height*k/2,im.width*k,im.height*k)})
+ const marks=cfg().stamps,done=STORIES.filter(s=>marks['egg:'+s.id]).length
+ const rows=STORIES.map((s,j)=>'<button data-nc="egg-'+s.id+'">'+caseIcon(s.id)+'<span><b>'+esc(s.name)+'</b><small>'+missions[j][0]+(marks['egg:'+s.id]?' · Сувенир получен':'')+'</small></span><em>×'+String(s.mult).replace('.',',')+'</em></button>').join('')
+ UI.modal('<div class="bookHead"><h2>Дела-пасхалки</h2>'+bt('Назад','back')+'</div><div class="collection">Сувениры　'+done+' / '+STORIES.length+'</div><div class="papers secrets">'+rows+'</div>',{cls:'personalFile'})
 }
 function attach(c){
  if(!c.story)return

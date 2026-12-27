@@ -43,14 +43,15 @@ function paintCards(){
  }
 }
 function radio(){
- UI.modal('<small>ВЕЧЕРНИЙ ЭФИР</small><h2>Радио</h2><div class="ncRadio"><canvas id="dial" width="238" height="48"></canvas></div>'+MUSIC_TRACKS.filter(t=>ownsMusic(t.id)).map(t=>'<button data-nc="track-'+t.id+'" class="btn ncEgg">'+(SAVE.settings.music&&MUSIC.currentId===t.id?'◉  ':'○  ')+t.name+'</button>').join('')+'<div class="ncTop">'+bt(SAVE.settings.music?'Выключить':'Включить','toggle')+bt('Назад','back')+'</div>')
+ const tracks=MUSIC_TRACKS.filter(t=>ownsMusic(t.id)),n=Math.max(0,tracks.findIndex(t=>t.id===MUSIC.currentId))
+ const pick=i=>tracks[(i+tracks.length)%tracks.length].id
+ UI.modal('<div class="bookHead"><h2>Вечерний эфир</h2>'+bt('Назад','back')+'</div><div class="receiver"><div class="speaker"></div><div class="dialFace"><small>'+(SAVE.settings.music?'В эфире':'Эфир выключен')+'　·　'+(n+1)+' / '+tracks.length+'</small><strong>'+esc(tracks[n].name)+'</strong><div class="ticks"><i style="left:'+((n+.5)*100/tracks.length)+'%"></i></div></div><div class="switches"><button aria-label="Предыдущая станция" data-nc="track-'+pick(n-1)+'">‹</button><button data-nc="toggle" aria-pressed="'+!!SAVE.settings.music+'">'+(SAVE.settings.music?'Выключить':'Включить')+'</button><button aria-label="Следующая станция" data-nc="track-'+pick(n+1)+'">›</button></div></div><div class="presets">'+tracks.map((t,i)=>'<button aria-pressed="'+(i===n)+'" data-nc="track-'+t.id+'">'+esc(t.name)+'</button>').join('')+'</div>',{cls:'personalFile'})
 }
-function dial(){
- let cv=$('dial');if(!cv)return
- g=cv.getContext('2d');R(0,0,238,48,'#38282b');box(6,6,226,36,'#c49b63')
- for(let i=0;i<53;i++){R(15+i*4,12,1,i%5===0?11:5,'#493239');if(i%5===0){g.fillStyle=edge;g.font='7px monospace';g.fillText(87+i*.4,10+i*4,33)}}
- R(22+MUSIC_TRACKS.findIndex(t=>t.id===MUSIC.currentId)*16,8,2,32,'#aa3427')
- if(!SAVE.settings.music)R(6,6,226,36,'#090d1db0')
+const lights=[['Ночной','none'],['Чёрно-белый','grayscale(1) contrast(1.12) brightness(1.14)'],['Сепия','sepia(.78) brightness(1.13)'],['Лунный','grayscale(.8) sepia(.42) hue-rotate(174deg) saturate(1.65) brightness(1.14)']]
+function lighting(){
+ const h=cfg()
+ UI.modal('<div class="bookHead"><h2>Освещение</h2>'+bt('Готово','back')+'</div><div class="lightStyles">'+lights.map(([name,filter],j)=>'<button data-nc="light-'+j+'" aria-pressed="'+((h.lightStyle||0)===j)+'"><canvas width="96" height="64" style="filter:'+filter+'"></canvas>'+name+'</button>').join('')+'</div>'+bt(h.lights?'Погасить свет':'Включить свет','lamps'),{cls:'personalFile'})
+ document.querySelectorAll('.lightStyles canvas').forEach(el=>{const c=el.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage($('cv'),Math.max(0,Math.min(vw-96,112-cam)),60,96,64,0,0,96,64)})
 }
 function souvenir(){
  let h=cfg()

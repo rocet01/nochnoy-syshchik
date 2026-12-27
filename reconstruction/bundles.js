@@ -45,8 +45,7 @@ function drawKits(){
  if(i===5)tankArt(79,48,styleKit)
  else{
  penumbra(69,44,15,3,'#070714c0')
- if(i===0)tabby(styleKit,68,44,true,false,false)
- else animal(i,styleKit,69,i===14?35:44,true)
+ animal(i,styleKit,69,i===14?35:44,true)
  }
  }finally{g=old}
  }

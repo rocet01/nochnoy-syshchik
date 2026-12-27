@@ -12,17 +12,29 @@ cream='#ffe5ac',edge='#161521',brown='#694139',brass='#ce9961';
 let g,now=0,ix=0,tab=0,draft={},heart=0,locked=false;
 const I=Math.round,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(I(x),I(y),I(w),I(h))},box=(x,y,w,h,c)=>{R(x,y,w,h,edge);R(x+1,y+1,w-2,h-2,c)},dot=(x,y,c)=>R(x,y,1,1,c);
 function animal(i,s,x,y,flip=false,nap=false,walking=false){
- if(i<0)return;if(i===0)return tabby(s,x,y,flip,nap,walking);g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1);
- const a=dyes[s.tone]||colors[i],b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick)),blink=nap||now%3600<115;
- function eye(x,y){R(x,y,2,blink?1:2,edge);if(!blink)dot(x,y,'#b6986b')}
- if(i===5){
- let col=[a,'#5eb6bf','#d36a5c'][s.school||0];for(let j=0;j<3;j++){
- g.save();g.translate(I(Math.sin(tick*.23+j*3)*9),-5-j*6);g.scale(Math.cos(tick*.23+j*3)>0?1:-1,1);
- let fin=sh(col,-.28)
- R(-5,-1,3,3,fin);dot(-5,-2,col);dot(-5,2,col)
+ if(i<0)return
+ g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1)
+ const a=dyes[s.tone]||colors[i],b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick))
+ if(i===4){
+ R(-8,-3,17,3,ink);R(-7,-3,15,2,'#b69570');R(-5+w,-1,12,1,'#836454')
+ oval(-2,-6,5,5,edge);oval(-2,-6,4,4,a);oval(-2,-6,3,3,b);oval(-2,-6,2,2,h)
+ R(-3,-7,3,2,b);dot(-2,-6,a);R(-6,-8,2,2,h)
+ R(3,-7,5,5,'#af906b');R(5,-7,3,4,'#dec090')
+ for(let j of [4,7]){let v=nap?-7:-10+w;R(j,v,1,-v-5,'#d6b187');R(j-1,v-1,2,2,ink);if(!nap)dot(j-1,v-1,cream)}
+ if(s.hat===1){R(-6,-13,3,3,'#bb414a');R(-2,-13,3,3,'#bb414a');dot(-3,-12,gold)}
+ if(s.hat===2){box(-6,-15,7,5,'#424152');R(-7,-11,9,1,edge);R(-5,-12,5,1,brass)}
+ if(s.hat===3){oval(-2,-11,4,1,'#983c47');dot(-3,-13,brass)}
+ }else if(i===5){
+ const col=[a,'#5eb6bf','#d36a5c'][s.school||0]
+ for(let j=0;j<3;j++){
+ const t=tick*.23+j*2.7
+ g.save();g.translate(I(Math.sin(t)*10),-5-j*6+I(Math.sin(2*t)));g.scale(Math.cos(t)>0?1:-1,1)
+ const fin=sh(col,-.32)
+ R(-5,-1,3,3,fin);dot(-5,-2+w,col);dot(-5,2+w,col)
  R(-3,-1,8,3,fin);R(-2,-2,5,4,col);R(0,-3,2,1,fin)
- R(-2,0,6,1,sh(col,.32));R(-1,1,3,1,'#c9b599');dot(3,-1,ink);dot(4,0,col);g.restore()}
- }else creature(i,s,walking,nap)
+ R(-2,0,6,1,sh(col,.32));R(-1,1,3,1,'#c9b599');dot(3,-1,ink);dot(4,0,col);g.restore()
+ }
+ }else petPose(i,s,nap,walking)
  g.restore()
 }
 function tankArt(x,y,s){

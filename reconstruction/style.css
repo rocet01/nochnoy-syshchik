@@ -48,10 +48,10 @@
 .papers b{font:600 17px system-ui}
 #modal .papers small{display:block;color:#a6afbe;font:14px system-ui;letter-spacing:0}
 .papers em{margin-left:auto;font:24px Georgia;color:#c1a278}
-.papers i{display:block;position:relative;background:#b28e5b;box-shadow:inset 0 2px #daba87,0 -3px #e0d4bb,0 -5px #866747;width:30px;height:19px;flex:none}
-.papers i:before,.papers i:after{content:"";position:absolute;background:#866747;width:13px;height:4px;left:0;top:-8px}
-.papers i:after{top:6px;left:4px;background:#e3d7be;height:3px;width:12px}
-.papers [data-act=bonus] i{background:#74505a}.papers [data-act=daily] i{background:#4a7069}.papers [data-act=quick] i{background:#526282}
+
+
+
+
 .personal{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .mbox.friends .petTiles button{border-radius:2px;background:#1c2431;border-color:#343c47;color:#d9d2c5}
 .mbox.friends .petTiles button.picked,.mbox.friends .petTiles button:hover{background:#352e2c;border-color:#b99565}
@@ -86,3 +86,18 @@
 #wireKey.down i{transform:rotate(3deg)}
 #wireKey b{position:absolute;top:17px;left:5%;width:10px;height:10px;border-radius:50%;background:#613d2c}
 #wireKey.lit b{background:#ffde83;box-shadow:0 0 13px #ffae46}
+
+.papers .caseIcon{width:48px;height:48px;flex:none;pointer-events:none}.papers button{gap:14px;padding:8px 7px}@media(max-width:480px){.papers .caseIcon{width:36px;height:36px}.papers button{gap:10px}}
+.collection{color:#caa777;font:14px system-ui;margin:0 0 12px}.secrets em{font:600 14px monospace;color:#e3ba80}
+.receiver{padding:16px;background:linear-gradient(#644336,#412d2c 60%,#342427);border:2px solid #100f17;box-shadow:inset 0 2px #92674c,inset 0 -4px #251d21;display:grid;grid-template-columns:26% 1fr;gap:14px}
+.speaker{grid-row:span 2;background:repeating-linear-gradient(0deg,#2c2020 0 4px,#916745 4px 5px,#583932 5px 8px);border:3px solid #251c20}
+.dialFace{color:#f3cb8b;background:linear-gradient(115deg,#35302a,#171b21);padding:11px 12px 0;border:3px solid #221a1e;box-shadow:0 1px #976b52}
+#modal .dialFace small{color:#c99e69;font:12px system-ui;letter-spacing:1px}.dialFace strong{font: bold 22px Georgia;display:block;margin:6px 0 13px}
+.ticks{position:relative;height:16px;background:repeating-linear-gradient(90deg,#d9af75 0 1px,transparent 1px 9px);border-top:1px solid #826e54}
+.ticks i{position:absolute;background:#eb7951;width:3px;top:-7px;height:23px}
+.switches,.presets{display:flex;gap:6px;align-items:center;justify-content:space-between}.presets{margin-top:16px;flex-wrap:wrap}
+.switches button,.presets button,.lightStyles button{padding:10px;font:600 14px system-ui;color:#e6d9bf;background:#212a39;border:1px solid #374052;border-radius:4px;cursor:pointer}
+.switches button{background:#241e21;border-color:#967454;color:#e6be83}.switches button:not([data-nc=toggle]){width:42px;height:42px;border-radius:50%;font:26px/1 Georgia;padding:0;box-shadow:inset 0 0 0 4px #393134}
+.presets button{flex:1 0 auto}.personalFile button[aria-pressed=true]{color:#ffdc95;border-color:#c4955c;background:#3a302b}
+.lightStyles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.lightStyles canvas{display:block;width:100%;margin-bottom:6px;image-rendering:pixelated}
+@media(max-width:500px){.receiver{grid-template-columns:1fr;padding:12px}.speaker{display:none}.lightStyles button,.presets button{padding:6px;font-size:13px}}
