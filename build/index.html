@@ -5959,13 +5959,38 @@ function investigator(a,dir,f){
  const kind=Object.keys(COATS_SHOP).find(k=>COATS_SHOP[k]===a.coat)
  const work=kind==='coat_space',sport=kind==='coat_tracksuit',goth=kind==='coat_black_dress'
  const flesh='#ce9b75',warm='#e3b68c',shade='#98634e',hair='#3a2727',p=work||sport?d:'#34313b'
+ // Колено остаётся под плащом. Смещается ступня, а не вся штанина.
+ const legs=[]
  for(let j of [-1,1]){
- let u=7+j*(side?1:2)+(side?j*stride:angle?I(j*stride*.6):0)
- let lift=step&&j===(step<=4?-1:1)?[0,2,1,0,1,2,1,0,1][step]:0
- if(sit){R(u,22,4,6,ink);R(u+1,22,2,4,p);R(u,26,4,2,ink);R(u,26,3,1,'#595055');continue}
- R(u,21,4,8-lift,ink);R(u+1,22,2,5-lift,p)
- R(u+(side?1:0),27-lift,4,2,ink);R(u+1,27-lift,2,1,'#51454b')
- if(sport)R(u+1,22,1,4-lift,'#b5afa0')
+ const hip=7+j*(side?1:2)
+ if(sit){R(hip,22,4,6,ink);R(hip+1,22,2,4,p);R(hip,26,4,2,ink);R(hip,26,3,1,'#595055');continue}
+ const phase=step?(step-1+(j<0?4:0))%8:0
+ const lift=step?[1,1,0,0,0,0,0,1][phase]:0
+ const offset=step?[0,2,3,2,0,-2,-3,-2][phase]:0
+ const foot=side?7+offset+(step?0:j):hip+(angle?I(offset*.35):0)
+ const knee=side?7+I(offset*.45)+lift:hip
+ const ankle=27-lift
+ const rows=[]
+ for(let y=20;y<=ankle;y++){
+ const u=I(y<24?hip+(knee-hip)*(y-20)/4:knee+(foot-knee)*(y-24)/(ankle-24))
+ rows.push([u,y])
+ }
+ legs.push({j,foot,ankle,rows})
+ }
+ for(const leg of legs){
+ for(let [u,y] of leg.rows)R(u,y,4,1,ink)
+ R(leg.foot,leg.ankle,side?5:4,2,ink)
+ }
+ for(const {j,foot,ankle,rows} of legs){
+ const cloth=work||sport?p:j===1?'#514e58':'#45434f'
+ for(let [u,y] of rows){
+ if(y===ankle)continue
+ R(u+1,y,2,1,cloth)
+ if(y===25)dot(u+1,y,sport?'#b5afa0':sh(cloth,.14))
+ else if(sport)dot(u+1,y,'#b5afa0')
+ }
+ R(foot+1,ankle,side?3:2,1,'#735d50')
+ dot(foot+(side?3:1),ankle,'#907461')
  }
  g.translate(0,-rise+(reach===3?1:0))
  const x=side?5:4,w=18-2*x,end=sit?23:sport?21:work?22:24
