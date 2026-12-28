@@ -101,3 +101,16 @@
 .presets button{flex:1 0 auto}.personalFile button[aria-pressed=true]{color:#ffdc95;border-color:#c4955c;background:#3a302b}
 .lightStyles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.lightStyles canvas{display:block;width:100%;margin-bottom:6px;image-rendering:pixelated}
 @media(max-width:500px){.receiver{grid-template-columns:1fr;padding:12px}.speaker{display:none}.lightStyles button,.presets button{padding:6px;font-size:13px}}
+.mbox.dossierDeck{width:min(650px,95vw);padding:20px;background:#111520;border-color:#393947}
+.caseDeck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.caseDeck .fileCard{position:relative;display:flex;align-items:end;text-align:left;overflow:hidden;padding:0;min-height:110px;border:1px solid #49414a;border-radius:4px;background:#12141f;cursor:pointer}
+.fileCard canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.fileCard span{position:relative;display:block;width:100%;padding:34px 14px 12px;color:#faecd5;background:linear-gradient(transparent,#090c17db 50%,#090c17);pointer-events:none}
+.fileCard b{font:bold 20px Georgia;text-shadow:0 2px 3px #090915}
+#modal .fileCard small{display:block;color:#cebfaa;font:14px/1.25 system-ui;letter-spacing:0;margin-top:3px}
+.caseDeck .leadFile,.fileCard:nth-child(6){grid-column:span 2}
+.caseDeck .leadFile{min-height:146px}.leadFile b{font-size:27px}
+.caseDeck .leadFile span{padding:42px 18px 18px;background:linear-gradient(90deg,#090c17ef,transparent 90%)}
+.caseDeck button:hover,.caseDeck button:focus-visible{border-color:#e4b979}
+@media(max-width:500px){.mbox.dossierDeck{padding:12px}.caseDeck{gap:7px}.caseDeck .leadFile{min-height:100px}.caseDeck .fileCard{min-height:115px}.fileCard span{padding:37px 9px 10px}.fileCard b{font-size:17px}#modal .fileCard small{font-size:12px}.leadFile b{font-size:22px}.fileCard canvas{height:86px}.leadFile canvas{height:100%}}
+@media(max-height:500px){.caseDeck .fileCard{min-height:77px}.fileCard span,.caseDeck .leadFile span{padding:16px 10px 7px}}

@@ -9,7 +9,7 @@ function objects(){
  function add(k,x,y,w,z,title,draw,soft=false,data={}){items.push({k,x,y,w,z,title,draw,soft,...data})}
  function furniture(k,type,x,y,title){
  let [w,z]=({desk:[60,38],lamp:[16,35],sofa:[49,28],bookshelf:[40,47],shelf:[44,47],wardrobe:[34,47],clock:[19,44],fireplace:[50,47]})[type]||[18,31]
- add(k,x,y,w,z,title,()=>furnitureArt(type,x,y))}
+ add(k,x,y,w,z,title,()=>{furnitureArt(type,x,y);if((k==='archive'||k==='bonus')&&anim?.k===k){const d=I(4*clamp((now-anim.start)/300,0,1)),v=y-(k==='archive'?25:38),u=x-(k==='archive'?16:18);R(u,v,10,d,ink);R(u+1,v,8,d,ivory);panel(u,v+d,10,7,ink,'#a78059','#875d40');R(u+2,v+d+2,5,2,cream)}})}
  furniture('archive','bookshelf',29,54,'Архив')
  add('window',155,50,106,46,h.windowOpen?'Закрыть окно':'Открыть окно',()=>{},true)
  if(residents().includes(5)){
@@ -82,7 +82,8 @@ function use(o){
  }else if(['pet','bath'].includes(o.k)&&friend(o.i).meal)return UI.toast('Пусть закончит у миски')
  let h=cfg(),k=o.k;face=dir8(o.x-hero.x,o.y-hero.y)||face;anim={x:o.x,y:o.y,k,start:now,duration:['plant','water','feed','fish'].includes(k)?1480:720};SFX.click()
  if(['plant','water','feed'].includes(k))face='right'
- if(['desk','archive','shop','bonus','board','egg','radio','lamp','album'].includes(k)){
+ if(k==='radio')return radio()
+ if(['desk','archive','shop','bonus','board','egg','lamp','album'].includes(k)){
  const token=anim
  setTimeout(()=>{if(anim===token&&STATE.screen==='home'&&!$('modal').classList.contains('on'))openFixture(k)},360)
  return
@@ -191,10 +192,6 @@ document.addEventListener('click',e=>{
  if(k.startsWith('bathe-')){UI.closeModal(true);return startBath(+k.slice(6))}
  if(k==='home')return open()
  if(k==='lamps'||k.startsWith('light-')){const h=cfg();if(k==='lamps')h.lights=!h.lights;else h.lightStyle=+k.slice(6);saveNow();SFX.click();UI.closeModal(true);return}
- if(k==='toggle'||k.startsWith('track-')){
- SAVE.settings.music=k==='toggle'?!SAVE.settings.music:true
- if(k.startsWith('track-'))MUSIC.setTrack(k.slice(6))
- SAVE.settings.music?MUSIC.start():MUSIC.stop();saveNow();return radio()}
  if(k==='resume')return resumeCase()
  if(k==='exit')return exit()
  if(k==='act')return act()
@@ -213,7 +210,54 @@ function caseFiles(){
  ['bonus','Бонусные дела','Книги, фильмы, игры и сериалы'],
  ['tutcase','Учебное дело','Пройти с наставником']]
  if(STATE.case&&!STATE.solved)opts.unshift(['resume','Продолжить дело','№ '+STATE.case.num+' · '+esc(STATE.case.loc.name)])
- UI.modal('<div class="bookHead"><h2>Дела</h2>'+bt('Назад','back')+'</div><div class="papers">'+opts.map(([k,n,note])=>'<button data-'+(k==='resume'?'nc':'act')+'="'+k+'">' +caseIcon(k)+ '<span><b>'+n+'</b><small>'+note+'</small></span><em>›</em></button>').join('')+'</div>',{cls:'personalFile'})
+ const featured=opts.shift()
+ const card=([k,n,note],wide=false)=>'<button class="fileCard '+(wide?'leadFile':'')+'" data-'+(k==='resume'?'nc':'act')+'="'+k+'"><canvas aria-hidden="true" width="'+(wide?320:160)+'" height="76"></canvas><span><b>'+n+'</b><small>'+note+'</small></span></button>'
+ UI.modal('<div class="bookHead"><h2>Дела</h2>'+bt('Назад','back')+'</div><div class="caseDeck">'+card(featured,true)+opts.map(o=>card(o)).join('')+'</div>',{cls:'personalFile dossierDeck'})
+ document.querySelectorAll('.fileCard').forEach(el=>fileArt(el.firstChild,el.dataset.act||el.dataset.nc))
+}
+function fileArt(cv,k){
+ const frame=cv.getBoundingClientRect()
+ if(frame.height>0)cv.width=Math.max(124,Math.round(frame.width/frame.height*76))
+ const old=g;g=cv.getContext('2d');g.imageSmoothingEnabled=false
+ const w=cv.width,seed=mulberry32(1728),tone={quick:'#734542',daily:'#34515b',newcase:'#41405c',bonus:'#65485a',tutcase:'#63503e',resume:'#324057'}[k]
+ const sky=g.createLinearGradient(0,0,0,76);sky.addColorStop(0,'#11172b');sky.addColorStop(.76,tone);sky.addColorStop(1,'#151326');R(0,0,w,76,sky)
+ oval(w-36,19,10,10,'#d7bd93');fx(w-36,19,33,'#ffb85630')
+ for(let x=0;x<w;){
+ const y=25+I(seed()*25),a=6+I(seed()*15)
+ R(x,y,a,76-y,'#1c2033');R(x+3,y-4,4,4,'#1c2033')
+ for(let v=y+4;v<66;v+=5)for(let u=x+2;u<x+a-2;u+=4)if(seed()<.48)R(u,v,2,2,seed()<.42?'#c79360':'#49506a')
+ x+=a+1
+ }
+ R(0,61,w,15,'#151624')
+ if(k==='quick'){
+ R(0,29,w,29,'#341d28');R(0,31,w,2,'#a76d4b')
+ for(let x=1;x<w;x+=23){panel(x,35,19,14,ink,'#85533c','#e2ab6e');R(x+9,36,1,13,'#6a4330');R(x+1,36,17,3,'#ac6544');oval(x+6,44,2,3,'#50353a');R(x+3,46,7,3,'#50353a')}
+ R(0,52,w,2,brass);for(let n=0;n<16;n++)R(seed()*w,54+seed()*15,18,1,'#b078574d')
+ }else if(k==='daily'){
+ R(w-65,17,27,51,'#29212c')
+ for(let j=0;j<20;j++)R(w-52-I(j*.78),j,1+2*I(j*.78),1,'#171723')
+ oval(w-52,34,11,11,'#805941');oval(w-52,34,9,9,'#ebc985')
+ R(w-52,27,1,8,ink);R(w-57,34,6,1,ink);fx(w-52,34,26,'#ffbe5239')
+ for(let j=0;j<3;j++)R(w-61+7*j,49,4,12,'#855137')
+ }else if(k==='bonus'){
+ R(0,38,w,32,'#1d3344')
+ for(let j=0;j<95;j++)R(seed()*w,40+seed()*27,2+seed()*9,1,seed()<.24?'#bb825a':'#374960')
+ R(41,32,104,19,'#101523');R(48,26,84,7,'#ebca8b')
+ for(let x=50;x<130;x+=6)R(x,26,2,6,'#482f31')
+ for(let j=0;j<3;j++){R(59+21*j,14,11,12,'#a35137');R(59+21*j,13,11,4,ink)}
+ for(let j=0;j<2;j++)for(let x=49;x<140;x+=5)R(x,36+j*6,2,2,ivory)
+ }else if(k==='tutcase'){
+ for(let x=0;x<w;x+=41)furnitureArt('bookshelf',x,53)
+ R(0,53,w,23,'#4c302b');furnitureArt('lamp',w-29,57);fx(w-29,31,44,'#ffb45372')
+ for(let j=0;j<3;j++)panel(w-77+j*3,54-j*5,36,6,ink,'#904b37','#be9e72')
+ }else{
+ for(let x=26;x<w;x+=59)R(x,0,4,62,'#131625')
+ R(0,52,w,3,'#131625');R(0,57,w,3,'#131625')
+ for(let j=0;j<180;j++)R(seed()*w,seed()*60,1,seed()*5,'#97aed443')
+ g.save();g.translate(w-86,6);g.scale(2,2);g.drawImage(figure(playerApp(),'left',0,true),0,0);g.restore()
+ R(0,66,w,10,'#452e2c');furnitureArt('lamp',w-25,69);fx(w-25,41,46,'#ffad526e')
+ }
+ g=old
 }
 function caseIcon(k){
  const lines=[],dark='#13131f',gold='#d4a261',iv='#f2dab0',shade='#905739',red='#b94747',teal='#519591'
@@ -279,7 +323,6 @@ function openFixture(k){
  anim=null
  if(k==='desk')return caseFiles()
  if(k==='egg')return eggList()
- if(k==='radio')return radio()
  if(k==="lamp")return lighting()
  if(k==='album')return album()
  STATE.backHome=true;STATE.screen=k;UI.render()
@@ -321,9 +364,6 @@ function gesture({k,x,y,start,duration}){
  }else if(k==='lamp'){R(x+4,y-22,1,6+rise*4,brass);R(x+4,y-16+rise*4,2,2,gold)}
  else if(k==='radio'){R(x+I(5*rise),y-25,1,2,'#ffc980');fx(x+4,y-25,9,'#ffb35a45')}
  else if(k==='board'){R(x-5,y-40,11,10,'#edc57629');fx(x,y-35,12,'#ffce7545')}
- else if(['archive','bonus','album','egg'].includes(k)){
- let u=I(x-6),v=I(y-9-6*rise)
- box(u,v,13,9,'#ad7142');R(u+1,v+1,11,2,ivory);R(u+3,v+4,5,1,cream)
- }else if(k==='shop'){R(x-3*rise,y-36,6*rise,29,'#1c151b');for(let j of [-1,1])R(x+j*3*rise,y-23,1,3,gold)}
+ else if(k==='shop'){R(x-3*rise,y-36,6*rise,29,'#1c151b');for(let j of [-1,1])R(x+j*3*rise,y-23,1,3,gold)}
  else if(k==='clean'){for(let n=0;n<6;n++)dot(x+Math.sin(n*2)*rise*9,y-p*18+n%2,'#aa9884')}
 }

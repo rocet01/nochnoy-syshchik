@@ -592,6 +592,19 @@ b,strong{font-weight:700}
 .presets button{flex:1 0 auto}.personalFile button[aria-pressed=true]{color:#ffdc95;border-color:#c4955c;background:#3a302b}
 .lightStyles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.lightStyles canvas{display:block;width:100%;margin-bottom:6px;image-rendering:pixelated}
 @media(max-width:500px){.receiver{grid-template-columns:1fr;padding:12px}.speaker{display:none}.lightStyles button,.presets button{padding:6px;font-size:13px}}
+.mbox.dossierDeck{width:min(650px,95vw);padding:20px;background:#111520;border-color:#393947}
+.caseDeck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.caseDeck .fileCard{position:relative;display:flex;align-items:end;text-align:left;overflow:hidden;padding:0;min-height:110px;border:1px solid #49414a;border-radius:4px;background:#12141f;cursor:pointer}
+.fileCard canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.fileCard span{position:relative;display:block;width:100%;padding:34px 14px 12px;color:#faecd5;background:linear-gradient(transparent,#090c17db 50%,#090c17);pointer-events:none}
+.fileCard b{font:bold 20px Georgia;text-shadow:0 2px 3px #090915}
+#modal .fileCard small{display:block;color:#cebfaa;font:14px/1.25 system-ui;letter-spacing:0;margin-top:3px}
+.caseDeck .leadFile,.fileCard:nth-child(6){grid-column:span 2}
+.caseDeck .leadFile{min-height:146px}.leadFile b{font-size:27px}
+.caseDeck .leadFile span{padding:42px 18px 18px;background:linear-gradient(90deg,#090c17ef,transparent 90%)}
+.caseDeck button:hover,.caseDeck button:focus-visible{border-color:#e4b979}
+@media(max-width:500px){.mbox.dossierDeck{padding:12px}.caseDeck{gap:7px}.caseDeck .leadFile{min-height:100px}.caseDeck .fileCard{min-height:115px}.fileCard span{padding:37px 9px 10px}.fileCard b{font-size:17px}#modal .fileCard small{font-size:12px}.leadFile b{font-size:22px}.fileCard canvas{height:86px}.leadFile canvas{height:100%}}
+@media(max-height:500px){.caseDeck .fileCard{min-height:77px}.fileCard span,.caseDeck .leadFile span{padding:16px 10px 7px}}
 </style></head>
 <body>
 <div id="app"></div>
@@ -5332,7 +5345,7 @@ const names=['Кот','Пёс','Кролик','Свинка','Улитка','Р�
 colors=['#d68c53','#b88961','#eadaca','#ea9488','#bc7744','#ffb651','#db6836','#8fa952','#ac8876','#975f46','#8994a1','#79a561','#deab6c','#c47239','#8069a5'],
 tones=['Родной','Мандарин','Снег','Черника','Мята','Сирень'], dyes=['','#cb723d','#cdd5cf','#545681','#499f8e','#a67db7'],
 food=['Рыба','Мясо','Морковь','Яблоко','Салат','Хлопья','Ягоды','Мошки','Корм','Ягоды','Виноград','Зелень','Зёрна','Орехи','Фрукты'],
-looks={tone:tones,skin:['Обычный','Пятнышки','Полоски','Ночной'],hat:['Нет','Бант','Цилиндр','Берет'],wear:['Нет','Шарф','Жилет','Косынка'],eyes:['Нет','Очки','Монокль'],tank:['Дуб','Морской','Янтарь'],school:['Золотые','Неоны','Коралловые']},
+looks={tone:tones,skin:['Обычный','Пятнышки','Полоски','Ночной'],hat:['Нет','Бант','Цилиндр','Берет','Особый'],wear:['Нет','Шарф','Жилет','Косынка'],eyes:['Нет','Очки','Монокль'],tank:['Дуб','Морской','Янтарь'],school:['Золотые','Неоны','Коралловые']},
 labels={tone:'Окрас',skin:'Скин',hat:'Головной убор',wear:'Одежда',eyes:'Очки',tank:'Аквариум',school:'Стайка'},
 cfg=()=>SAVE.noirHome??={pet:0,styles:{},own:{},ads:{},love:{},plant:0,lights:true,fire:true,clean:0,stamps:{}},
 pet=()=>cfg().pet,style=i=>cfg().styles[i]||{},love=i=>cfg().love[i]||0,
@@ -5343,13 +5356,17 @@ const I=Math.round,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(I(x),I(y),I(w),I(h))
 function animal(i,s,x,y,flip=false,nap=false,walking=false){
  if(i<0)return
  g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1)
- const a=dyes[s.tone]||colors[i],b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick))
+ const a=furColor(i,s),b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick))
  if(i===4){
  R(-8,-3,17,3,ink);R(-7,-3,15,2,'#b69570');R(-5+w,-1,12,1,'#836454')
  oval(-2,-6,5,5,edge);oval(-2,-6,4,4,a);oval(-2,-6,3,3,b);oval(-2,-6,2,2,h)
  R(-3,-7,3,2,b);dot(-2,-6,a);R(-6,-8,2,2,h)
  R(3,-7,5,5,'#af906b');R(5,-7,3,4,'#dec090')
  for(let j of [4,7]){let v=nap?-7:-10+w;R(j,v,1,-v-5,'#d6b187');R(j-1,v-1,2,2,ink);if(!nap)dot(j-1,v-1,cream)}
+ if(s.skin===1){for(let j of [-5,-3,-1,1])R(j,-11-j%3,2,2,'#93b358');dot(-3,-13,ivory)}
+ if(s.skin===2)for(let n=0;n<6;n++)R(-6+n,-8+I(Math.sin(n)*2),2,1,cream)
+ if(s.skin===3){for(let j=0;j<4;j++)R(-5+j,-7-j,2,2,['#7dbfb1','#8bb7dc','#d0b1ce',ivory][j])}
+ if(s.hat===4)petCharm(i,-2,-11)
  if(s.hat===1){R(-6,-13,3,3,'#bb414a');R(-2,-13,3,3,'#bb414a');dot(-3,-12,gold)}
  if(s.hat===2){box(-6,-15,7,5,'#424152');R(-7,-11,9,1,edge);R(-5,-12,5,1,brass)}
  if(s.hat===3){oval(-2,-11,4,1,'#983c47');dot(-3,-13,brass)}
@@ -5367,7 +5384,7 @@ function schoolArt(s){
  g.save();g.translate(I(x),I(y));g.scale(Math.cos(phase)>0?1:-1,1)
  if(type===1){
  R(-3,-1,6,3,'#223952');R(-3,0,6,1,c);R(-3,1,3,1,'#e56b6b')
- R(-4,-1,1,2,'#83a9bf');dot(-5,fin,'#79bbda');dot(2,-1,ivory)
+ R(-4,-1,1,2,'#83a9bf');R(-5,fin-1,1,3,'#da6862');dot(-1,-2,'#8dc7d6');dot(2,-1,ivory);dot(2,0,edge)
  }else if(type===2){
  R(-5,-1,3,3,c);R(-6,-2+fin,2,4,c);R(-4,-2,9,5,ink);R(-2,-3,5,7,ink)
  R(-3,-2,7,5,c);R(-1,-3,3,7,c)
@@ -5458,18 +5475,18 @@ function bill(){return petBill(ix,draft,choices)}
 function petBill(ix,draft,choices){
  let p=cfg(),out=[],add=(k,n)=>{if(!p.own[k])out.push([k,n])}
  if(ix>=3)add('pet'+ix,60+(ix%5)*15)
- for(let k of choices)if(draft[k])add(ix+'-'+k+draft[k],k==='tone'?15:30)
+ for(let k of choices)if(draft[k]&&!(k==='hat'&&draft[k]===4))add(ix+'-'+k+draft[k],k==='tone'?15:30)
  return out
 }
 const bt=(txt,key,sel=false)=>'<button class="btn sm '+(sel?'primary':'')+'" data-nc="'+key+'">'+txt+'</button>'
 function album(next=pet()<0?0:pet(),t=0,keep=false){
  ix=(next+names.length)%names.length;tab=t;if(!keep)draft={...style(ix)}
- choices=ix===5?['tone','tank','school']:ix===4?['tone','hat']:Object.keys(looks).slice(0,5)
+ choices=ix===5?['tone','tank','school']:ix===4?['tone','skin','hat']:Object.keys(looks).slice(0,5)
  let h=cfg(),cost=bill(),price=cost.reduce((a,v)=>a+v[1],0),id=cost[0]?.[0],need=id?.startsWith('pet')?2:1
  actionKey=id
  let html='<div class="ncTop"><div><small>ЗНАКОМСТВО　 '+(ix+1)+' / 15</small><h2>Мои питомцы</h2></div><div>'+bt('Без питомца','none')+bt('Назад','back')+'</div></div><div class="ncGrid"><div><div class="ncFrame"><canvas id="friendPic" width="144" height="94" data-nc="pet"></canvas>'+bt('‹','prev')+bt('›','next')+'</div><h2>'+esc(draft.name||names[ix])+(residents().includes(ix)?' ✓':'')+'</h2><span style="color:#ef997b">'+'♥ '.repeat(Math.min(4,Math.ceil(love(ix)/6)))+'♡ '.repeat(4-Math.ceil(love(ix)/6))+'</span> · '+hCoin()+'</div><div><div class="ncTop">'+['Питомцы','Стиль','Дружба','Досье'].map((n,j)=>bt(n,'tab'+j,j===tab)).join('')+'</div>'
  if(!tab)html+=cards()
- if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>k==='tone'?'<div class="colname">Окрас · '+tones[draft.tone||0]+'</div>'+swatches():'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+looks[k][draft[k]||0]+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
+ if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>k==='tone'?'<div class="colname">Окрас · '+tones[draft.tone||0]+'</div>'+swatches():'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+coatName(ix,k,draft[k]||0)+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
  if(tab===2)html+='<h3>Доверие · '+love(ix)+' / 24</h3><p>Уход добровольный. Дружба не убывает, пока вас нет. '+(ix===5?'Покормите рыбок у аквариума.':'Погладьте друга в кабинете, наполните миски или поиграйте с ним. Он сам выберет время для отдыха.')+'</p>'
  if(tab===3)html+='<h3>'+names[ix]+'</h3><p>Любимое угощение — '+food[ix].toLowerCase()+'. '+['Греется у камина.','Бежит за мячом.','Прячет морковь.','Сопит во сне.','Изучает ковёр.','Танцуют у водорослей.','Любит охотиться за мячом.','Слушает дождь.','Просыпается к полуночи.','Любит прятаться.','Моет лапы.','Никуда не спешит.','Запасает еду.','Считает орешки.','Любит темноту.'][ix]+'</p>'
  html+='<div class="ncBuy">'+pairControls(price)+(price?bt((id.startsWith('pet')?'Питомец':'Предмет')+' · Реклама '+(h.ads[id]||0)+'/'+need,'ad'):'')+'</div></div></div>'
@@ -6023,8 +6040,8 @@ function oval(x,y,rx,ry,c){
 }
 // Вид в покое. Начало координат у лап, шапка привязана к макушке.
 function petPose(i,s,nap,walking){
- const bat=i===14,owl=i===8,small=false
- const a=dyes[s.tone]||colors[i],base=s.skin===3?'#494869':a
+ const bat=i===14,owl=i===8
+ const a=furColor(i,s),base=a
  const p={'#':edge,x:sh(base,-.43),d:sh(base,-.22),o:base,h:sh(base,.21),w:'#e7d4b0',v:'#be9e82',r:'#c47770',b:'#52363b',g:'#d09a54',m:'#363142'}
  function stamp(x,y,rows){
  rows.forEach((row,j)=>{for(let n=0;n<row.length;n++)if(p[row[n]])dot(x+n,y+j,p[row[n]])})
@@ -6035,6 +6052,9 @@ function petPose(i,s,nap,walking){
  function pair(fn){for(let j of [1,-1]){g.save();g.scale(j,1);fn();g.restore()}}
  if([7,9,11,12].includes(i)){
  const frog=i===7,turtle=i===11,hedge=i===9
+ if(hedge&&s.skin){p.n=a;p.q=p.x;p.v=p.h}
+ if(turtle&&s.skin){p.a=a;p.k=p.x;p.e=s.skin===3?gold:p.h}
+ if(i===12&&s.skin){p.l=s.skin===3?'#ede7d7':p.h;p.c=s.skin===1?'#eec78d':p.w}
  const stride=walking?I(Math.sin(now*(turtle?.012:.022))):0
  const hop=frog&&walking?I(3*Math.max(0,Math.sin(now*.016))):0
  const nod=nap?1:walking?-Math.abs(stride):Math.sin(t)>.84?-1:0
@@ -6078,20 +6098,37 @@ function petPose(i,s,nap,walking){
  for(let j of [-1,1]){R(j*2-1,-4,2,2,p.u);dot(j*2-1,-4,p.l)}
  g.restore()
  }
- if(s.skin===1){for(let j of [-1,1]){R(hx+j*2-1,eyeY-2,2,1,p.d);dot(hx+j,eyeY-1,p.x)}}
- if(s.skin===2)for(let j of [-2,0,2])R(hx+j,eyeY-2,1,2,p.x)
- if(s.skin===3){R(hx-2,eyeY-2,5,1,p.o);dot(hx,eyeY-2,ivory)}
+ if(frog&&s.skin){
+ if(s.skin===1)for(let u of [-5,-2,2,5])oval(hx+u,eyeY+2,1,1,p.z)
+ if(s.skin===2)R(hx-6,eyeY+2,13,1,'#36523e')
+ if(s.skin===3)for(let u of [-6,-3,0,3,6])dot(hx+u,eyeY+2,cream)
+ }
+ if(turtle&&s.skin)for(let u of [-8,-4,0]){
+ if(s.skin===1){oval(u,-6,1,2,p.h);dot(u,-6,p.x)}
+ if(s.skin===2)R(u,-7,3,3,u===-4?'#a9533c':'#d7ad59')
+ if(s.skin===3){R(u,-7,1,3,gold);R(u-1,-6,3,1,gold);dot(u,-6,ivory)}
+ }
+ if(hedge&&s.skin){
+ for(let u of [-6,-3,0,3,6])R(u,-13+I(Math.abs(u)*.6),2,2,s.skin===1?ivory:s.skin===2?p.b:'#dd9139')
+ if(s.skin===3){R(-6,-14,4,2,'#ab4328');R(-4,-15,2,4,gold)}
+ }
+ if(i===12){
+ if(s.skin===1)R(hx-1,eyeY-3,3,2,ivory)
+ if(s.skin===2)R(hx-1,eyeY-4,2,4,p.b)
+ if(s.skin===3)for(let j of [-1,1]){oval(hx+3*j,eyeY,2,2,p.m);oval(hx+4*j,eyeY-4,1,1,p.m)}
+ }
  for(let j of [-1,1]){
  const u=hx+j*sep
  if(frog)oval(u,eyeY,2,2,p.l)
  if(blink)R(u-1,eyeY,3,1,p.z)
  else{R(u-1,eyeY-1,2,3,p.z);dot(u-1,eyeY-1,'#fff8dd');if(frog)R(u+1,eyeY-1,1,2,p.z)}
- if(s.eyes===1||s.eyes===2&&j===1){
+ if(s.eyes===1){
  const rim=s.eyes===2?gold:'#403947'
  for(let q of [-2,2]){R(u+q,eyeY-1,1,3,rim);R(u-1,eyeY+q,3,1,rim)}
  dot(u+1,eyeY-1,ivory)
  }
  }
+ if(s.eyes===2)monocle(hx+sep,eyeY)
  if(s.eyes===1)R(hx-sep+2,eyeY,sep*2-3,1,'#403947')
  if(s.wear){
  const cx=turtle?-3:0,cy=turtle?-4:-3,c=['','#b84339','#426184','#d39d48'][s.wear]
@@ -6100,6 +6137,7 @@ function petPose(i,s,nap,walking){
  else R(cx+(s.wear===1?2:-1),cy+1,2,2,c)
  dot(cx,cy,brass)
  }
+ if(s.hat===4)petCharm(i,hx+(hedge?-2:0),hatY)
  if(s.hat===1)stamp(hx-(frog?3:5),hatY-2,['rr..rr','brrrrb','brggrb','rr..rr'])
  if(s.hat===2)stamp(hx-4,hatY-5,['.#######.','.#mmmmm#.','.#mmmmm#.','.#mmmmm#.','.#ggggg#.','#########'])
  if(s.hat===3)stamp(hx-4,hatY-3,['....b....','..rrrrrr.','.rbbbbbbb','bbbbbbbbb'])
@@ -6130,24 +6168,64 @@ function petPose(i,s,nap,walking){
  if([0,6,13,14,8].includes(i))pair(()=>stamp(2,-16,['...##','..#o#','.#hr#','#orr#','#odd#'].map(r=>owl?r.replaceAll('r','d'):r)))
  if([3,10].includes(i))pair(()=>stamp(2,-15,['.###.','#hho#','#orr#','#ddd#']))
  if(i===1)pair(()=>stamp(4,-13,['###..','#do#.','#doo#','#doo#','#xdd#','#xdd#','#xdd#','.###.']))
- if(!small)stamp(-6,-13,['..#########..','.#hhhoooood#.','#hoooooooood#','#ooooooooood#','#ooooooooood#','#doooooooood#','#dowwwwwwwod#','.#ddwwwwwdd#.','..#########..'])
- else stamp(-5,-13,['..#######..','.#hhhoood#.','#hoooooood#','#ooooooood#','#doooooood#','#wowwwwwow#','#wwwwwwwww#','.#ddwwwdd#.','..#######..'])
- if(i===0||s.skin===2)for(let x of [-2,0,2])R(x,-12,1,x===0?3:2,p.x)
- if(s.skin===1||i===1)oval(-3,-10,2,2,p.d)
- if(s.skin===3){dot(0,-11,cream);dot(-2,-10,cream);dot(2,-12,cream)}
+ stamp(-6,-13,['..#########..','.#hhhoooood#.','#hoooooooood#','#ooooooooood#','#ooooooooood#','#doooooooood#','#dowwwwwwwod#','.#ddwwwwwdd#.','..#########..'])
+ const k=s.skin||0
+ if(i===0){
+ if(!k)for(let x of [-2,0,2])R(x,-12,1,x===0?3:2,p.x)
+ if(k===1){oval(-3,-10,2,2,p.b);R(1,-12,3,3,p.w)}
+ if(k===2)oval(0,-9,4,3,'#68493d')
+ if(k===3)for(let n=0;n<5;n++)R(-I(n/2),-11+n,1+2*I(n/2),1,p.w)
+ }
+ if(i===1){
+ if(!k)oval(-3,-10,2,2,p.d)
+ if(k===1){oval(-3,-10,2,2,p.m);R(1,-12,2,2,p.m);dot(4,-8,p.b);R(5,-11,2,4,p.m)}
+ if(k===2){R(-1,-12,3,6,p.w);pair(()=>R(5,-12,2,6,p.b))}
+ if(k===3){R(-3,-12,7,2,p.b);oval(0,-7,3,2,p.m)}
+ }
+ if(i===2&&k)pair(()=>{
+ if(k===1){stamp(4,-10,['.w.','www','wwww','www','.ww']);R(2,-17,2,5,p.w)}
+ if(k===2)R(0,-12,2,6,p.w)
+ if(k===3){R(2,-20,2,5,p.m);R(0,-8,2,2,p.m)}
+ })
+ if(i===3&&k){
+ if(k===1){oval(-3,-10,2,2,p.b);R(1,-12,3,2,p.b)}
+ if(k===2)for(let j of [-3,0,3])R(j,-12,1,4,cream)
+ if(k===3)pair(()=>{R(3,-9,2,2,'#dd9b86');dot(1,-11,brass)})
+ }
+ if(i===6&&k)pair(()=>{
+ if(k===1)R(1,-11,4,4,p.w)
+ if(k===2){R(4,-15,2,3,p.m);R(0,-12,1,4,gold)}
+ if(k===3){R(1,-11,4,2,p.m);R(3,-13,2,2,ivory)}
+ })
+ if(i===8&&k)pair(()=>{
+ if(k===1)for(let j=1;j<5;j+=2)dot(j,-12,p.x)
+ if(k===2)R(0,-12,2,5,p.b)
+ if(k===3)R(0,-11,2,5,p.w)
+ })
+ if(i===13&&k){
+ for(let n=0;n<8;n++)R(-10+I(Math.sin(n*.6)),n-12,2,1,k===1?gold:k===2?p.x:ivory)
+ if(k===2)pair(()=>R(2,-11,3,4,p.b))
+ if(k===3)R(-3,-12,7,2,ivory)
+ }
+ if(bat&&k)pair(()=>{
+ if(k===1)R(1,-11,4,4,'#a97c4c')
+ if(k===2){R(2,-12,3,2,p.m);R(4,-14,1,3,'#d34242')}
+ if(k===3){dot(3,-11,ivory);R(0,-12,1,3,gold);dot(1,-11,gold)}
+ })
  if(i===6||i===0)pair(()=>stamp(3,-8,['..ww','.ww#','ww#']))
- if(i===10)pair(()=>stamp(1,-11,['.www.','mmmmx','mmmmm','xmmm.']))
- if(owl)pair(()=>stamp(0,-11,['.wwww.','wwwwww','owwwww','oowwwv','ooovv.']))
+ if(i===10)pair(()=>stamp(1,-11,k===1?['.www.','vvvvd','vvvvv','dvvv.']:k===2?['.hhh.','bbbbx','bbbbb','xbbb.']:k===3?['xxxxx','#####','#####','####.']:['.www.','mmmmx','mmmmm','xmmm.']))
+ if(owl&&k!==3)pair(()=>stamp(0,-11,['.wwww.','wwwwww','owwwww','oowwwv','ooovv.']))
  const ey=-10,u=3
  pair(()=>{
  if(blink)R(u-1,ey+1,2,1,edge)
  else{R(u-1,ey,2,3,edge);dot(u-1,ey,'#fff0c8');dot(u,ey+2,i===10?'#ae9280':'#46323b')}
- if(s.eyes===1||s.eyes===2&&g.getTransform().a>0){
+ if(s.eyes===1){
  const rim=s.eyes===2?brass:'#383342'
  for(let n of [-2,2]){R(u-1+n,ey,1,3,rim);R(u-2,ey+1+n,3,1,rim)}
  dot(u-2,ey,ivory)
  }
  })
+ if(s.eyes===2)monocle(3,ey+1)
  if(s.eyes===1)R(-1,ey+1,3,1,edge)
  if(i===3)stamp(-3,-9,['.rrrrr.','rrbrbrr','rrbrbrr','.rrrrr.'])
  else if(owl)stamp(-1,-8,['ggg','.g.'])
@@ -6164,10 +6242,65 @@ function petPose(i,s,nap,walking){
  }
  g.save();g.translate(turn,0)
  const y=-13+bob+(i===3?1:0)
+ if(s.hat===4)petCharm(i,0,y)
  if(s.hat===1)stamp(-5,y-2,['rr..rr','brrrrb','brggrb','rr..rr'])
  if(s.hat===2)stamp(-4,y-5,['.#######.','.#mmmmm#.','.#mmmmm#.','.#mmmmm#.','.#ggggg#.','#########'])
  if(s.hat===3)stamp(-5,y-3,['....b.....','..rrrrrr..','.rbbbbbbb.','bbbbbbbbbb'])
  g.restore()
+}
+const coatsByPet=[
+ ['Черепаховый','Сиамский','Смокинг'],
+ ['Далматин','Бигль','Овчарка'],
+ ['Ангорский','Голландец','Горностай'],
+ ['Пегая','Кабанчик','Трюфель'],
+ ['Мох','Наутилус','Опал'],[],
+ ['Песец','Огненная','Чернобурка'],
+ ['Древолаз','Квакша','Лазурная'],
+ ['Полярная','Неясыть','Сипуха'],
+ ['Иней','Каштан','Листопад'],
+ ['Альбинос','Корица','Разбойник'],
+ ['Малахит','Мозаика','Звёздная'],
+ ['Сирийский','Джунгарик','Панда'],
+ ['Рыжая','Летяга','Зимняя'],
+ ['Крылан','Вампир','Звездочёт']
+]
+const furTones=['db9853 bfa180 514653','dfd4ba c28145 976637','e6dccb 8b7970 d7d1c2','ecb197 98623e 70414c','678650 a35b3e 7694ae','','d0d5d9 d55527 626477','e0a540 80ad5e 4094aa','e1ddd2 966539 b98b61','ae9a83 873f2a b27635','d4c6bf b1694c 545566','519578 ba904d 42516c','dc9a52 978574 d5cfc4','d16b32 988274 92949c','ad7343 753447 525681']
+function coatName(i,k,v){if(k==='hat'&&v===4)return signature[i][0];return k==='skin'&&v?coatsByPet[i][v-1]:looks[k][v]}
+function furColor(i,s){return dyes[s.tone]||(s.skin&&furTones[i]?'#'+furTones[i].split(' ')[s.skin-1]:colors[i])}
+function monocle(x,y){
+ const rows=['..###..','.#yyy#.','#yw..y#','#y...y#','#b..hy#','.#byy#.','..###..']
+ const col={'#':'#30202a',y:'#ffcb59',b:'#b27536',w:'#fffbdf',h:'#75b6bf'}
+ rows.forEach((row,v)=>{for(let u=0;u<7;u++)if(col[row[u]])dot(x+u-3,y+v-3,col[row[u]])})
+ for(let j=0;j<5;j++)dot(x+3+I(Math.sin(j*.9)),y+2+j,j%2?'#aa722e':'#fbe193')
+}
+// Четвёртая шапка входит в комплект питомца.
+const signature=[
+ ['Федора',['..#####..','.xhhhhhx.','.xdddddx.','.x###ggx.','#########']],
+ ['Фуражка',['..bbbbb..','.bbgggbb.','bbbgwgbbb','.bbbbbbb.','..#####..']],
+ ['Ромашка',['..ww..','w.ww.w','wwggww','wwggww','..ww..']],
+ ['Колпак',['.ww.www.','wwwwwwww','wwwwwwww','.wvvvvw.','.wwwwww.']],
+ ['Грибок',['..rrr..','.rwwrr.','rrrrrwr','vvvvvvv','..www..']],
+ null,
+ ['Перо',['.....g.','....gw.','...grw.','..grr..','.gb....','gb.....']],
+ ['Кувшинка',['...w...','.wrwrw.','..wrw..','ooooooo','.ddddd.']],
+ ['Магистр',['...###...','.##mmm##.','########g','..mmm...g','..###...g']],
+ ['Яблоко',['...booo','...bo..','.rrbrr.','rwwrrrr','rwrrrrr','.rrbrr.']],
+ ['Кепка',['..hhdd...','.hooood..','hdddddd..','.xxxxxxdd']],
+ ['Панама',['..wwwww..','.wwwwwww.','.ggggggg.','wwwwwwwww']],
+ ['Жёлудь',['..b..','.bbb.','bbbbb','.ggg.','.ggg.','..g..']],
+ ['Шишка',['..g..','.bgb.','bgbgb','gbgbg','.bgb.']],
+ ['Полумесяц',['..ggg.','.gg...','gg....','gg...g','.gggg.']]
+]
+function petCharm(i,x,y){
+ const rows=signature[i][1]
+ const colors={x:'#33282a',h:'#818293',d:'#50526c',g:'#edb556',r:'#bd4842',w:'#f4e3bb',v:'#c7ac87',b:'#673d30',o:'#65995c',m:'#333861','#':edge}
+ const px=x-Math.floor(rows[0].length/2),py=y-rows.length+1
+ for(const pass of [0,1])rows.forEach((row,v)=>{for(let u=0;u<row.length;u++){
+ const c=colors[row[u]]
+ if(!c)continue
+ if(pass)dot(px+u,py+v,c)
+ else{R(px+u-1,py+v,3,1,edge);R(px+u,py+v-1,1,3,edge)}
+ }})
 }
 
 // Рисуем внутри габаритов OT. Состояния предметов и точки осмотра принадлежат движку.
@@ -6757,7 +6890,7 @@ function kitInfo(n){
  let full=missing.reduce((v,it)=>v+it[2],0)+extras.reduce((v,it)=>v+it[1],0)
  let price=Math.floor(full*.8)
  let desc=garments.map(a=>a[1]).join(' · ')
- let petDesc=[names[i],...Object.entries(styleKit).map(([k,v])=>looks[k][v])].join(' · ')
+ let petDesc=[names[i],...Object.entries(styleKit).map(([k,v])=>coatName(i,k,v))].join(' · ')
  return {title,outfit,i,styleKit,bg,missing,extras,full,price,desc,petDesc}
 }
 function kitsPage(){
@@ -6829,7 +6962,7 @@ function objects(){
  function add(k,x,y,w,z,title,draw,soft=false,data={}){items.push({k,x,y,w,z,title,draw,soft,...data})}
  function furniture(k,type,x,y,title){
  let [w,z]=({desk:[60,38],lamp:[16,35],sofa:[49,28],bookshelf:[40,47],shelf:[44,47],wardrobe:[34,47],clock:[19,44],fireplace:[50,47]})[type]||[18,31]
- add(k,x,y,w,z,title,()=>furnitureArt(type,x,y))}
+ add(k,x,y,w,z,title,()=>{furnitureArt(type,x,y);if((k==='archive'||k==='bonus')&&anim?.k===k){const d=I(4*clamp((now-anim.start)/300,0,1)),v=y-(k==='archive'?25:38),u=x-(k==='archive'?16:18);R(u,v,10,d,ink);R(u+1,v,8,d,ivory);panel(u,v+d,10,7,ink,'#a78059','#875d40');R(u+2,v+d+2,5,2,cream)}})}
  furniture('archive','bookshelf',29,54,'Архив')
  add('window',155,50,106,46,h.windowOpen?'Закрыть окно':'Открыть окно',()=>{},true)
  if(residents().includes(5)){
@@ -6902,7 +7035,8 @@ function use(o){
  }else if(['pet','bath'].includes(o.k)&&friend(o.i).meal)return UI.toast('Пусть закончит у миски')
  let h=cfg(),k=o.k;face=dir8(o.x-hero.x,o.y-hero.y)||face;anim={x:o.x,y:o.y,k,start:now,duration:['plant','water','feed','fish'].includes(k)?1480:720};SFX.click()
  if(['plant','water','feed'].includes(k))face='right'
- if(['desk','archive','shop','bonus','board','egg','radio','lamp','album'].includes(k)){
+ if(k==='radio')return radio()
+ if(['desk','archive','shop','bonus','board','egg','lamp','album'].includes(k)){
  const token=anim
  setTimeout(()=>{if(anim===token&&STATE.screen==='home'&&!$('modal').classList.contains('on'))openFixture(k)},360)
  return
@@ -7011,10 +7145,6 @@ document.addEventListener('click',e=>{
  if(k.startsWith('bathe-')){UI.closeModal(true);return startBath(+k.slice(6))}
  if(k==='home')return open()
  if(k==='lamps'||k.startsWith('light-')){const h=cfg();if(k==='lamps')h.lights=!h.lights;else h.lightStyle=+k.slice(6);saveNow();SFX.click();UI.closeModal(true);return}
- if(k==='toggle'||k.startsWith('track-')){
- SAVE.settings.music=k==='toggle'?!SAVE.settings.music:true
- if(k.startsWith('track-'))MUSIC.setTrack(k.slice(6))
- SAVE.settings.music?MUSIC.start():MUSIC.stop();saveNow();return radio()}
  if(k==='resume')return resumeCase()
  if(k==='exit')return exit()
  if(k==='act')return act()
@@ -7033,7 +7163,54 @@ function caseFiles(){
  ['bonus','Бонусные дела','Книги, фильмы, игры и сериалы'],
  ['tutcase','Учебное дело','Пройти с наставником']]
  if(STATE.case&&!STATE.solved)opts.unshift(['resume','Продолжить дело','№ '+STATE.case.num+' · '+esc(STATE.case.loc.name)])
- UI.modal('<div class="bookHead"><h2>Дела</h2>'+bt('Назад','back')+'</div><div class="papers">'+opts.map(([k,n,note])=>'<button data-'+(k==='resume'?'nc':'act')+'="'+k+'">' +caseIcon(k)+ '<span><b>'+n+'</b><small>'+note+'</small></span><em>›</em></button>').join('')+'</div>',{cls:'personalFile'})
+ const featured=opts.shift()
+ const card=([k,n,note],wide=false)=>'<button class="fileCard '+(wide?'leadFile':'')+'" data-'+(k==='resume'?'nc':'act')+'="'+k+'"><canvas aria-hidden="true" width="'+(wide?320:160)+'" height="76"></canvas><span><b>'+n+'</b><small>'+note+'</small></span></button>'
+ UI.modal('<div class="bookHead"><h2>Дела</h2>'+bt('Назад','back')+'</div><div class="caseDeck">'+card(featured,true)+opts.map(o=>card(o)).join('')+'</div>',{cls:'personalFile dossierDeck'})
+ document.querySelectorAll('.fileCard').forEach(el=>fileArt(el.firstChild,el.dataset.act||el.dataset.nc))
+}
+function fileArt(cv,k){
+ const frame=cv.getBoundingClientRect()
+ if(frame.height>0)cv.width=Math.max(124,Math.round(frame.width/frame.height*76))
+ const old=g;g=cv.getContext('2d');g.imageSmoothingEnabled=false
+ const w=cv.width,seed=mulberry32(1728),tone={quick:'#734542',daily:'#34515b',newcase:'#41405c',bonus:'#65485a',tutcase:'#63503e',resume:'#324057'}[k]
+ const sky=g.createLinearGradient(0,0,0,76);sky.addColorStop(0,'#11172b');sky.addColorStop(.76,tone);sky.addColorStop(1,'#151326');R(0,0,w,76,sky)
+ oval(w-36,19,10,10,'#d7bd93');fx(w-36,19,33,'#ffb85630')
+ for(let x=0;x<w;){
+ const y=25+I(seed()*25),a=6+I(seed()*15)
+ R(x,y,a,76-y,'#1c2033');R(x+3,y-4,4,4,'#1c2033')
+ for(let v=y+4;v<66;v+=5)for(let u=x+2;u<x+a-2;u+=4)if(seed()<.48)R(u,v,2,2,seed()<.42?'#c79360':'#49506a')
+ x+=a+1
+ }
+ R(0,61,w,15,'#151624')
+ if(k==='quick'){
+ R(0,29,w,29,'#341d28');R(0,31,w,2,'#a76d4b')
+ for(let x=1;x<w;x+=23){panel(x,35,19,14,ink,'#85533c','#e2ab6e');R(x+9,36,1,13,'#6a4330');R(x+1,36,17,3,'#ac6544');oval(x+6,44,2,3,'#50353a');R(x+3,46,7,3,'#50353a')}
+ R(0,52,w,2,brass);for(let n=0;n<16;n++)R(seed()*w,54+seed()*15,18,1,'#b078574d')
+ }else if(k==='daily'){
+ R(w-65,17,27,51,'#29212c')
+ for(let j=0;j<20;j++)R(w-52-I(j*.78),j,1+2*I(j*.78),1,'#171723')
+ oval(w-52,34,11,11,'#805941');oval(w-52,34,9,9,'#ebc985')
+ R(w-52,27,1,8,ink);R(w-57,34,6,1,ink);fx(w-52,34,26,'#ffbe5239')
+ for(let j=0;j<3;j++)R(w-61+7*j,49,4,12,'#855137')
+ }else if(k==='bonus'){
+ R(0,38,w,32,'#1d3344')
+ for(let j=0;j<95;j++)R(seed()*w,40+seed()*27,2+seed()*9,1,seed()<.24?'#bb825a':'#374960')
+ R(41,32,104,19,'#101523');R(48,26,84,7,'#ebca8b')
+ for(let x=50;x<130;x+=6)R(x,26,2,6,'#482f31')
+ for(let j=0;j<3;j++){R(59+21*j,14,11,12,'#a35137');R(59+21*j,13,11,4,ink)}
+ for(let j=0;j<2;j++)for(let x=49;x<140;x+=5)R(x,36+j*6,2,2,ivory)
+ }else if(k==='tutcase'){
+ for(let x=0;x<w;x+=41)furnitureArt('bookshelf',x,53)
+ R(0,53,w,23,'#4c302b');furnitureArt('lamp',w-29,57);fx(w-29,31,44,'#ffb45372')
+ for(let j=0;j<3;j++)panel(w-77+j*3,54-j*5,36,6,ink,'#904b37','#be9e72')
+ }else{
+ for(let x=26;x<w;x+=59)R(x,0,4,62,'#131625')
+ R(0,52,w,3,'#131625');R(0,57,w,3,'#131625')
+ for(let j=0;j<180;j++)R(seed()*w,seed()*60,1,seed()*5,'#97aed443')
+ g.save();g.translate(w-86,6);g.scale(2,2);g.drawImage(figure(playerApp(),'left',0,true),0,0);g.restore()
+ R(0,66,w,10,'#452e2c');furnitureArt('lamp',w-25,69);fx(w-25,41,46,'#ffad526e')
+ }
+ g=old
 }
 function caseIcon(k){
  const lines=[],dark='#13131f',gold='#d4a261',iv='#f2dab0',shade='#905739',red='#b94747',teal='#519591'
@@ -7099,7 +7276,6 @@ function openFixture(k){
  anim=null
  if(k==='desk')return caseFiles()
  if(k==='egg')return eggList()
- if(k==='radio')return radio()
  if(k==="lamp")return lighting()
  if(k==='album')return album()
  STATE.backHome=true;STATE.screen=k;UI.render()
@@ -7141,10 +7317,7 @@ function gesture({k,x,y,start,duration}){
  }else if(k==='lamp'){R(x+4,y-22,1,6+rise*4,brass);R(x+4,y-16+rise*4,2,2,gold)}
  else if(k==='radio'){R(x+I(5*rise),y-25,1,2,'#ffc980');fx(x+4,y-25,9,'#ffb35a45')}
  else if(k==='board'){R(x-5,y-40,11,10,'#edc57629');fx(x,y-35,12,'#ffce7545')}
- else if(['archive','bonus','album','egg'].includes(k)){
- let u=I(x-6),v=I(y-9-6*rise)
- box(u,v,13,9,'#ad7142');R(u+1,v+1,11,2,ivory);R(u+3,v+4,5,1,cream)
- }else if(k==='shop'){R(x-3*rise,y-36,6*rise,29,'#1c151b');for(let j of [-1,1])R(x+j*3*rise,y-23,1,3,gold)}
+ else if(k==='shop'){R(x-3*rise,y-36,6*rise,29,'#1c151b');for(let j of [-1,1])R(x+j*3*rise,y-23,1,3,gold)}
  else if(k==='clean'){for(let n=0;n<6;n++)dot(x+Math.sin(n*2)*rise*9,y-p*18+n%2,'#aa9884')}
 }
 
@@ -7260,9 +7433,12 @@ function paintCards(){
  }
 }
 function radio(){
- const tracks=MUSIC_TRACKS.filter(t=>ownsMusic(t.id)),n=Math.max(0,tracks.findIndex(t=>t.id===MUSIC.currentId))
- const pick=i=>tracks[(i+tracks.length)%tracks.length].id
- UI.modal('<div class="bookHead"><h2>Вечерний эфир</h2>'+bt('Назад','back')+'</div><div class="receiver"><div class="speaker"></div><div class="dialFace"><small>'+(SAVE.settings.music?'В эфире':'Эфир выключен')+'　·　'+(n+1)+' / '+tracks.length+'</small><strong>'+esc(tracks[n].name)+'</strong><div class="ticks"><i style="left:'+((n+.5)*100/tracks.length)+'%"></i></div></div><div class="switches"><button aria-label="Предыдущая станция" data-nc="track-'+pick(n-1)+'">‹</button><button data-nc="toggle" aria-pressed="'+!!SAVE.settings.music+'">'+(SAVE.settings.music?'Выключить':'Включить')+'</button><button aria-label="Следующая станция" data-nc="track-'+pick(n+1)+'">›</button></div></div><div class="presets">'+tracks.map((t,i)=>'<button aria-pressed="'+(i===n)+'" data-nc="track-'+t.id+'">'+esc(t.name)+'</button>').join('')+'</div>',{cls:'personalFile'})
+ const tracks=MUSIC_TRACKS.filter(t=>ownsMusic(t.id))
+ const n=SAVE.settings.music?tracks.findIndex(t=>t.id===MUSIC.currentId)+1:0
+ const next=tracks[n]
+ SAVE.settings.music=!!next
+ if(next){MUSIC.setTrack(next.id);MUSIC.start()}else MUSIC.stop()
+ saveNow();UI.toast(next?'♫  '+next.name:'Радио выключено')
 }
 const lights=[['Ночной','none'],['Чёрно-белый','grayscale(1) contrast(1.12) brightness(1.14)'],['Сепия','sepia(.78) brightness(1.13)'],['Лунный','grayscale(.8) sepia(.42) hue-rotate(174deg) saturate(1.65) brightness(1.14)']]
 function lighting(){

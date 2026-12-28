@@ -43,9 +43,12 @@ function paintCards(){
  }
 }
 function radio(){
- const tracks=MUSIC_TRACKS.filter(t=>ownsMusic(t.id)),n=Math.max(0,tracks.findIndex(t=>t.id===MUSIC.currentId))
- const pick=i=>tracks[(i+tracks.length)%tracks.length].id
- UI.modal('<div class="bookHead"><h2>Вечерний эфир</h2>'+bt('Назад','back')+'</div><div class="receiver"><div class="speaker"></div><div class="dialFace"><small>'+(SAVE.settings.music?'В эфире':'Эфир выключен')+'　·　'+(n+1)+' / '+tracks.length+'</small><strong>'+esc(tracks[n].name)+'</strong><div class="ticks"><i style="left:'+((n+.5)*100/tracks.length)+'%"></i></div></div><div class="switches"><button aria-label="Предыдущая станция" data-nc="track-'+pick(n-1)+'">‹</button><button data-nc="toggle" aria-pressed="'+!!SAVE.settings.music+'">'+(SAVE.settings.music?'Выключить':'Включить')+'</button><button aria-label="Следующая станция" data-nc="track-'+pick(n+1)+'">›</button></div></div><div class="presets">'+tracks.map((t,i)=>'<button aria-pressed="'+(i===n)+'" data-nc="track-'+t.id+'">'+esc(t.name)+'</button>').join('')+'</div>',{cls:'personalFile'})
+ const tracks=MUSIC_TRACKS.filter(t=>ownsMusic(t.id))
+ const n=SAVE.settings.music?tracks.findIndex(t=>t.id===MUSIC.currentId)+1:0
+ const next=tracks[n]
+ SAVE.settings.music=!!next
+ if(next){MUSIC.setTrack(next.id);MUSIC.start()}else MUSIC.stop()
+ saveNow();UI.toast(next?'♫  '+next.name:'Радио выключено')
 }
 const lights=[['Ночной','none'],['Чёрно-белый','grayscale(1) contrast(1.12) brightness(1.14)'],['Сепия','sepia(.78) brightness(1.13)'],['Лунный','grayscale(.8) sepia(.42) hue-rotate(174deg) saturate(1.65) brightness(1.14)']]
 function lighting(){

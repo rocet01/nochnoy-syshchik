@@ -3,7 +3,7 @@ const names=['Кот','Пёс','Кролик','Свинка','Улитка','Р�
 colors=['#d68c53','#b88961','#eadaca','#ea9488','#bc7744','#ffb651','#db6836','#8fa952','#ac8876','#975f46','#8994a1','#79a561','#deab6c','#c47239','#8069a5'],
 tones=['Родной','Мандарин','Снег','Черника','Мята','Сирень'], dyes=['','#cb723d','#cdd5cf','#545681','#499f8e','#a67db7'],
 food=['Рыба','Мясо','Морковь','Яблоко','Салат','Хлопья','Ягоды','Мошки','Корм','Ягоды','Виноград','Зелень','Зёрна','Орехи','Фрукты'],
-looks={tone:tones,skin:['Обычный','Пятнышки','Полоски','Ночной'],hat:['Нет','Бант','Цилиндр','Берет'],wear:['Нет','Шарф','Жилет','Косынка'],eyes:['Нет','Очки','Монокль'],tank:['Дуб','Морской','Янтарь'],school:['Золотые','Неоны','Коралловые']},
+looks={tone:tones,skin:['Обычный','Пятнышки','Полоски','Ночной'],hat:['Нет','Бант','Цилиндр','Берет','Особый'],wear:['Нет','Шарф','Жилет','Косынка'],eyes:['Нет','Очки','Монокль'],tank:['Дуб','Морской','Янтарь'],school:['Золотые','Неоны','Коралловые']},
 labels={tone:'Окрас',skin:'Скин',hat:'Головной убор',wear:'Одежда',eyes:'Очки',tank:'Аквариум',school:'Стайка'},
 cfg=()=>SAVE.noirHome??={pet:0,styles:{},own:{},ads:{},love:{},plant:0,lights:true,fire:true,clean:0,stamps:{}},
 pet=()=>cfg().pet,style=i=>cfg().styles[i]||{},love=i=>cfg().love[i]||0,
@@ -14,13 +14,17 @@ const I=Math.round,R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(I(x),I(y),I(w),I(h))
 function animal(i,s,x,y,flip=false,nap=false,walking=false){
  if(i<0)return
  g.save();g.translate(I(x),I(y));g.scale(flip?-1:1,1)
- const a=dyes[s.tone]||colors[i],b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick))
+ const a=furColor(i,s),b=sh(a,-.28),h=sh(a,.24),tick=now/215,w=I(Math.sin(tick))
  if(i===4){
  R(-8,-3,17,3,ink);R(-7,-3,15,2,'#b69570');R(-5+w,-1,12,1,'#836454')
  oval(-2,-6,5,5,edge);oval(-2,-6,4,4,a);oval(-2,-6,3,3,b);oval(-2,-6,2,2,h)
  R(-3,-7,3,2,b);dot(-2,-6,a);R(-6,-8,2,2,h)
  R(3,-7,5,5,'#af906b');R(5,-7,3,4,'#dec090')
  for(let j of [4,7]){let v=nap?-7:-10+w;R(j,v,1,-v-5,'#d6b187');R(j-1,v-1,2,2,ink);if(!nap)dot(j-1,v-1,cream)}
+ if(s.skin===1){for(let j of [-5,-3,-1,1])R(j,-11-j%3,2,2,'#93b358');dot(-3,-13,ivory)}
+ if(s.skin===2)for(let n=0;n<6;n++)R(-6+n,-8+I(Math.sin(n)*2),2,1,cream)
+ if(s.skin===3){for(let j=0;j<4;j++)R(-5+j,-7-j,2,2,['#7dbfb1','#8bb7dc','#d0b1ce',ivory][j])}
+ if(s.hat===4)petCharm(i,-2,-11)
  if(s.hat===1){R(-6,-13,3,3,'#bb414a');R(-2,-13,3,3,'#bb414a');dot(-3,-12,gold)}
  if(s.hat===2){box(-6,-15,7,5,'#424152');R(-7,-11,9,1,edge);R(-5,-12,5,1,brass)}
  if(s.hat===3){oval(-2,-11,4,1,'#983c47');dot(-3,-13,brass)}
@@ -38,7 +42,7 @@ function schoolArt(s){
  g.save();g.translate(I(x),I(y));g.scale(Math.cos(phase)>0?1:-1,1)
  if(type===1){
  R(-3,-1,6,3,'#223952');R(-3,0,6,1,c);R(-3,1,3,1,'#e56b6b')
- R(-4,-1,1,2,'#83a9bf');dot(-5,fin,'#79bbda');dot(2,-1,ivory)
+ R(-4,-1,1,2,'#83a9bf');R(-5,fin-1,1,3,'#da6862');dot(-1,-2,'#8dc7d6');dot(2,-1,ivory);dot(2,0,edge)
  }else if(type===2){
  R(-5,-1,3,3,c);R(-6,-2+fin,2,4,c);R(-4,-2,9,5,ink);R(-2,-3,5,7,ink)
  R(-3,-2,7,5,c);R(-1,-3,3,7,c)
@@ -129,18 +133,18 @@ function bill(){return petBill(ix,draft,choices)}
 function petBill(ix,draft,choices){
  let p=cfg(),out=[],add=(k,n)=>{if(!p.own[k])out.push([k,n])}
  if(ix>=3)add('pet'+ix,60+(ix%5)*15)
- for(let k of choices)if(draft[k])add(ix+'-'+k+draft[k],k==='tone'?15:30)
+ for(let k of choices)if(draft[k]&&!(k==='hat'&&draft[k]===4))add(ix+'-'+k+draft[k],k==='tone'?15:30)
  return out
 }
 const bt=(txt,key,sel=false)=>'<button class="btn sm '+(sel?'primary':'')+'" data-nc="'+key+'">'+txt+'</button>'
 function album(next=pet()<0?0:pet(),t=0,keep=false){
  ix=(next+names.length)%names.length;tab=t;if(!keep)draft={...style(ix)}
- choices=ix===5?['tone','tank','school']:ix===4?['tone','hat']:Object.keys(looks).slice(0,5)
+ choices=ix===5?['tone','tank','school']:ix===4?['tone','skin','hat']:Object.keys(looks).slice(0,5)
  let h=cfg(),cost=bill(),price=cost.reduce((a,v)=>a+v[1],0),id=cost[0]?.[0],need=id?.startsWith('pet')?2:1
  actionKey=id
  let html='<div class="ncTop"><div><small>ЗНАКОМСТВО　 '+(ix+1)+' / 15</small><h2>Мои питомцы</h2></div><div>'+bt('Без питомца','none')+bt('Назад','back')+'</div></div><div class="ncGrid"><div><div class="ncFrame"><canvas id="friendPic" width="144" height="94" data-nc="pet"></canvas>'+bt('‹','prev')+bt('›','next')+'</div><h2>'+esc(draft.name||names[ix])+(residents().includes(ix)?' ✓':'')+'</h2><span style="color:#ef997b">'+'♥ '.repeat(Math.min(4,Math.ceil(love(ix)/6)))+'♡ '.repeat(4-Math.ceil(love(ix)/6))+'</span> · '+hCoin()+'</div><div><div class="ncTop">'+['Питомцы','Стиль','Дружба','Досье'].map((n,j)=>bt(n,'tab'+j,j===tab)).join('')+'</div>'
  if(!tab)html+=cards()
- if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>k==='tone'?'<div class="colname">Окрас · '+tones[draft.tone||0]+'</div>'+swatches():'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+looks[k][draft[k]||0]+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
+ if(tab===1)html+='<input id="petName" placeholder="Имя питомца" maxlength="18" value="'+esc(draft.name||'')+'">'+choices.map(k=>k==='tone'?'<div class="colname">Окрас · '+tones[draft.tone||0]+'</div>'+swatches():'<div class="ncTop"><span>'+labels[k]+'</span><div>'+bt('‹','l'+k)+' '+coatName(ix,k,draft[k]||0)+' '+bt('›','r'+k)+'</div></div>').join('')+bt('Вернуть исходный вид','reset')
  if(tab===2)html+='<h3>Доверие · '+love(ix)+' / 24</h3><p>Уход добровольный. Дружба не убывает, пока вас нет. '+(ix===5?'Покормите рыбок у аквариума.':'Погладьте друга в кабинете, наполните миски или поиграйте с ним. Он сам выберет время для отдыха.')+'</p>'
  if(tab===3)html+='<h3>'+names[ix]+'</h3><p>Любимое угощение — '+food[ix].toLowerCase()+'. '+['Греется у камина.','Бежит за мячом.','Прячет морковь.','Сопит во сне.','Изучает ковёр.','Танцуют у водорослей.','Любит охотиться за мячом.','Слушает дождь.','Просыпается к полуночи.','Любит прятаться.','Моет лапы.','Никуда не спешит.','Запасает еду.','Считает орешки.','Любит темноту.'][ix]+'</p>'
  html+='<div class="ncBuy">'+pairControls(price)+(price?bt((id.startsWith('pet')?'Питомец':'Предмет')+' · Реклама '+(h.ads[id]||0)+'/'+need,'ad'):'')+'</div></div></div>'

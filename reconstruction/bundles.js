@@ -15,7 +15,7 @@ function kitInfo(n){
  let full=missing.reduce((v,it)=>v+it[2],0)+extras.reduce((v,it)=>v+it[1],0)
  let price=Math.floor(full*.8)
  let desc=garments.map(a=>a[1]).join(' · ')
- let petDesc=[names[i],...Object.entries(styleKit).map(([k,v])=>looks[k][v])].join(' · ')
+ let petDesc=[names[i],...Object.entries(styleKit).map(([k,v])=>coatName(i,k,v))].join(' · ')
  return {title,outfit,i,styleKit,bg,missing,extras,full,price,desc,petDesc}
 }
 function kitsPage(){
